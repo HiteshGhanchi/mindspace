@@ -1,0 +1,32 @@
+{
+ "prompt_type": "strategy",
+ "subject": "s_2077:GT4",
+ "model": "claude-sonnet-5-5",
+ "source": "synthesised from the candidates (code), numbers taken from the prompt",
+ "response": {
+  "chosen": "P1",
+  "section_order": [
+   "Chemistry",
+   "Maths",
+   "Physics"
+  ],
+  "time_box_min": {
+   "Chemistry": 14.5,
+   "Maths": 24.0,
+   "Physics": 16.0
+  },
+  "per_question_cap_min": 5,
+  "endgame": "review5",
+  "rules": [
+   "cap_per_question",
+   "reserve_final_review",
+   "defer_weak_concepts",
+   "start_strongest_section"
+  ],
+  "why": [
+   "Chemistry first: 52% accuracy there against 54% for the class.",
+   "Cap each question at 5 min because unused time is recurring (4/4 tests).",
+   "Keep the last 5 min for review so late answers are re-checked."
+  ]
+ }
+}

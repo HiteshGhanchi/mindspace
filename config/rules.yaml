@@ -78,7 +78,20 @@ traits:                          # detection rules, inputs are the Layer 2 behav
 
 strategy:
   keep_top: 3
+  cap_options_min: [3, 5]        # per-question time cap candidates
+  review_min: 5                  # endgame rule: last minutes reserved for review
+  timebox_options: [even, proportional, strong_heavy]
+  position_bonus: [1.03, 1.0, 0.97]   # accuracy multiplier by position in the paper (fresh -> tired)
+  cap_need_cut: 0.3              # overrunner: a cap removes this share of the time need (x trait strength)
+  cap_acc_loss: 0.1              # ... at this accuracy cost
+  cap_factor: {3: 1.0, 5: 0.5}   # how hard each cap bites
+  late_rush_penalty: 0.3         # last section accuracy loss x trait strength
+  review_late_rush_left: 0.4     # share of that penalty left after an endgame review
+  second_guess_penalty: 0.1      # all-section accuracy loss x trait strength (halved by review)
+  rushed_speed_below: 0.6        # section done at < 0.6x class pace is 'rushed'
+  rushed_gap_closed: 0.4         # given typical time, a rushed section closes this share of its gap to class accuracy
   adjust_pct: 10
+  max_rules: 4
   history_tests: 5
   max_active_problems: 5
   max_weak_concepts: 5

@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -64,6 +64,15 @@ insight-show:  ## M8: section table, time sinks, insight prompt + JSON, verifica
 
 profile-show:  ## M9: persona profiles across GT1->GT3, statuses, actions followed, fixed size
 	@$(PY) -m mindmap.memory.show_profile
+
+strategy:      ## M10: pre-exam strategy for GT4 (fixtures first: make fixtures-strategy)
+	@$(PY) -m mindmap.strategy.run GT4
+
+fixtures-strategy: ## write recorded strategy fixtures (after the profile exists)
+	$(PY) -m seed.strategies GT4
+
+strategy-show: ## M10: candidates, full prompt + tokens, chosen plan, validation, plan-vs-actual dry run
+	@$(PY) -m mindmap.strategy.show
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show

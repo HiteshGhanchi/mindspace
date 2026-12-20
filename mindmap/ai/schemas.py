@@ -84,3 +84,18 @@ class Insight(BaseModel):
     headline: str
     findings: list[Finding] = Field(min_length=1, max_length=5)
     actions: list[Action] = Field(min_length=1, max_length=3)
+
+
+# ---- AI CALL #3: pre-exam strategy ------------------------------------------------------------------
+RULE_IDS = ["cap_per_question", "defer_weak_concepts", "mark_and_return", "start_strongest_section",
+            "reserve_final_review", "no_blind_guess", "use_specified_method"]
+
+
+class StrategyChoice(BaseModel):
+    chosen: str
+    section_order: list[str]
+    time_box_min: dict[str, float]
+    per_question_cap_min: float
+    endgame: Literal["none", "review5"]
+    rules: list[str] = Field(max_length=4)
+    why: list[str] = Field(min_length=1, max_length=3)

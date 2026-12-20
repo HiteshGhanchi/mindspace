@@ -1,0 +1,30 @@
+{
+ "prompt_type": "strategy",
+ "subject": "s_3110:GT4",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised from the candidates (code), numbers taken from the prompt",
+ "response": {
+  "chosen": "P2",
+  "section_order": [
+   "Maths",
+   "Chemistry",
+   "Physics"
+  ],
+  "time_box_min": {
+   "Maths": 25.5,
+   "Chemistry": 16.5,
+   "Physics": 17.5
+  },
+  "per_question_cap_min": 5,
+  "endgame": "none",
+  "rules": [
+   "cap_per_question",
+   "defer_weak_concepts",
+   "start_strongest_section"
+  ],
+  "why": [
+   "Maths first: 66% accuracy there against 50% for the class.",
+   "Cap each question at 5 min because unused time is recurring (4/4 tests)."
+  ]
+ }
+}
