@@ -1,0 +1,144 @@
+{
+ "series": [
+  {
+   "n_tests": 1,
+   "test": "GT1",
+   "source": "pipeline",
+   "naive": 20846,
+   "mindmap": 1216,
+   "events_total": 105,
+   "rulings_total": 17,
+   "stored_prompt_tokens": 1219
+  },
+  {
+   "n_tests": 2,
+   "test": "GT2",
+   "source": "pipeline",
+   "naive": 42049,
+   "mindmap": 1234,
+   "events_total": 207,
+   "rulings_total": 38,
+   "stored_prompt_tokens": 1237
+  },
+  {
+   "n_tests": 3,
+   "test": "HW1",
+   "source": "pipeline",
+   "naive": 49311,
+   "mindmap": 1086,
+   "events_total": 242,
+   "rulings_total": 45,
+   "stored_prompt_tokens": 1091
+  },
+  {
+   "n_tests": 4,
+   "test": "GT3",
+   "source": "pipeline",
+   "naive": 69674,
+   "mindmap": 1304,
+   "events_total": 343,
+   "rulings_total": 63,
+   "stored_prompt_tokens": 1307
+  },
+  {
+   "n_tests": 5,
+   "test": "T5",
+   "source": "simulated",
+   "naive": 88870,
+   "mindmap": 1310,
+   "events_total": 442,
+   "rulings_total": 81,
+   "stored_prompt_tokens": null
+  },
+  {
+   "n_tests": 6,
+   "test": "T6",
+   "source": "simulated",
+   "naive": 107415,
+   "mindmap": 1296,
+   "events_total": 542,
+   "rulings_total": 96,
+   "stored_prompt_tokens": null
+  },
+  {
+   "n_tests": 7,
+   "test": "T7",
+   "source": "simulated",
+   "naive": 128639,
+   "mindmap": 1302,
+   "events_total": 643,
+   "rulings_total": 121,
+   "stored_prompt_tokens": null
+  },
+  {
+   "n_tests": 8,
+   "test": "T8",
+   "source": "simulated",
+   "naive": 149729,
+   "mindmap": 1284,
+   "events_total": 748,
+   "rulings_total": 143,
+   "stored_prompt_tokens": null
+  },
+  {
+   "n_tests": 9,
+   "test": "T9",
+   "source": "simulated",
+   "naive": 168583,
+   "mindmap": 1316,
+   "events_total": 850,
+   "rulings_total": 158,
+   "stored_prompt_tokens": null
+  },
+  {
+   "n_tests": 10,
+   "test": "T10",
+   "source": "simulated",
+   "naive": 188709,
+   "mindmap": 1093,
+   "events_total": 955,
+   "rulings_total": 176,
+   "stored_prompt_tokens": null
+  }
+ ],
+ "strategy_tokens": 1407,
+ "budget": {
+  "rows": [
+   {
+    "type": "ruling",
+    "avg_in": 1159,
+    "avg_out": 243,
+    "calls_per_student": 13.5,
+    "sonnet_retry_rate": 0.019,
+    "usd_per_student_live": 0.004386,
+    "usd_per_student_batch": 0.0021997500000000003
+   },
+   {
+    "type": "insight",
+    "avg_in": 1096,
+    "avg_out": 500,
+    "calls_per_student": 1.0,
+    "sonnet_retry_rate": 0.083,
+    "usd_per_student_live": 0.0009579999999999999,
+    "usd_per_student_batch": 0.0004795
+   },
+   {
+    "type": "strategy",
+    "avg_in": 1418,
+    "avg_out": 255,
+    "calls_per_student": 1.0,
+    "sonnet_retry_rate": 0.333,
+    "usd_per_student_live": 0.0020633333333333333,
+    "usd_per_student_batch": 0.0010323333333333332
+   }
+  ],
+  "students": 5000,
+  "persona_attempts": 12,
+  "usd_5k_live": 37.04,
+  "usd_5k_batch": 18.56,
+  "tokens_per_student": 22196
+ },
+ "prompt_budget": 1500,
+ "cumulative_naive_tokens": 1013825,
+ "cumulative_mindmap_tokens": 12441
+}

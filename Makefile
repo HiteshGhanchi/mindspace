@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -73,6 +73,12 @@ fixtures-strategy: ## write recorded strategy fixtures (after the profile exists
 
 strategy-show: ## M10: candidates, full prompt + tokens, chosen plan, validation, plan-vs-actual dry run
 	@$(PY) -m mindmap.strategy.show
+
+tokens:        ## M11: token ledger, budget, cost per 5k-student test, naive-vs-Mindmap chart (docs/token_chart.png)
+	@$(PY) -m scripts.token_chart
+
+guards:        ## the five non-negotiable pytest guards
+	$(PY) -m pytest -q tests/test_guards.py
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show
