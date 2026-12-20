@@ -1,8 +1,12 @@
 PY ?= .venv/bin/python
 
-.PHONY: ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: install ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
+
+install:       ## create .venv and install the package with dev tools
+	python3 -m venv .venv
+	.venv/bin/pip install -q -e ".[dev]"
 
 up:            ## start Postgres, Redis, MinIO, ElasticMQ and apply the schema
 	docker compose up -d

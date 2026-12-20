@@ -11,6 +11,27 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def load_dotenv(path: Path | None = None) -> dict[str, str]:
+    """Read KEY=VALUE lines from .env into os.environ WITHOUT overriding variables already set, so
+    `AI_MODE=live make demo` still wins over the file. Empty values are skipped."""
+    path = path or ROOT / ".env"
+    loaded: dict[str, str] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k, v = k.strip(), v.strip().strip('"').strip("'")
+            if v and k not in os.environ:
+                os.environ[k] = v
+                loaded[k] = v
+    return loaded
+
+
+load_dotenv()
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str = os.getenv("DATABASE_URL", "postgresql://mindmap:mindmap@localhost:5433/mindmap")
