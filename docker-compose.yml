@@ -1,0 +1,61 @@
+name: student-mindmap
+
+# Local stand-ins for the production stack:
+#   postgres -> RDS Postgres | redis -> ElastiCache | minio -> S3 | elasticmq -> SQS
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mindmap
+      POSTGRES_PASSWORD: mindmap
+      POSTGRES_DB: mindmap
+    ports:
+      - "${PG_PORT:-5433}:5432"   # 5433 on host: 5432 is often taken by a local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindmap -d mindmap"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # MinIO no longer publishes images on Docker Hub / quay.io; this is a mirrored build of
+  # real MinIO. MINIO_DEFAULT_BUCKETS creates the buckets at startup.
+  minio:
+    image: bitnamilegacy/minio:2025.7.23
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_DEFAULT_BUCKETS: telemetry,photos
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9000/minio/health/live || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:latest
+    ports:
+      - "9324:9324"
+      - "9325:9325"
+    volumes:
+      - ./config/elasticmq.conf:/opt/elasticmq.conf:ro
+
+volumes:
+  pgdata:
+  miniodata:

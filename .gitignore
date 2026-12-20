@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Secrets / local config
+.env
+
+# Raw (unreviewed) AI responses; curated replay files in fixtures/ are committed
+fixtures/raw/
+
+# Local device log (device simulator)
+*.sqlite
+*.sqlite3
+.DS_Store

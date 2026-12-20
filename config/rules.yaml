@@ -1,0 +1,50 @@
+# Every threshold in one place. Modules read this file via mindmap.common.settings.rules().
+# Sections are filled in milestone by milestone; values below come from the design.
+
+ingestion:
+  chunk_interval_min: 5          # device uploads one gzip chunk per simulated 5 minutes
+  max_photos_per_question: 4
+
+photos:
+  max_bytes: 8000000
+  allowed_types: [image/jpeg, image/png]
+  phash_duplicate_distance: 4    # hamming distance <= this => duplicate
+  blur_laplacian_min: 60.0       # variance below => blurry
+  blank_stddev_max: 8.0          # pixel stddev below => blank
+
+triage:
+  slow_correct_ratio: 1.5        # r >= 1.5 and correct => slow_correct
+  # speed buckets by r = time / class median of correct solvers
+  fast_ratio_max: 0.6
+  slow_ratio_min: 1.5
+  long_skip_sec: 120
+
+approach_timing:
+  min_correct_solvers: 10
+
+ai:
+  temperature: 0
+  ruling_min_confidence: 0.7     # below => retry on Sonnet
+  max_photos_per_ruling: 4
+
+time_sinks:
+  excess_min_abs_min: 3.0        # excess >= 3 min, or
+  excess_ratio: 2.0              # >= 2x median with
+  excess_ratio_min_excess_min: 1.5
+  store_min: 5
+  send_max: 10
+
+profile:
+  alpha_floor: 0.3               # alpha = max(0.3, 1/(confidence+1))
+  confidence_half_life_days: 60
+  resolved_met_streak: 2
+
+strategy:
+  keep_top: 3
+  adjust_pct: 10
+  history_tests: 5
+  max_active_problems: 5
+  max_weak_concepts: 5
+
+tokens:
+  prompt_budget: 1500            # insight and strategy prompts must stay under this

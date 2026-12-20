@@ -1,0 +1,36 @@
+[project]
+name = "student-mindmap"
+version = "0.1.0"
+description = "Student Mindmap prototype: multi-modal ingestion, accumulating memory, token-efficient prompting"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]>=3.1",
+    "redis>=5.0",
+    "boto3>=1.34",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "jinja2>=3.1",
+    "pillow>=10.0",
+    "imagehash>=4.3",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "anthropic>=0.40",
+    "tiktoken>=0.7",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mindmap*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
