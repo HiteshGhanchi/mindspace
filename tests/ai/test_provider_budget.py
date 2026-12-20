@@ -128,3 +128,17 @@ def test_ledger_records_provider(pg):
         con.execute("DELETE FROM token_ledger WHERE subject='t:provider'")
         con.commit()
     assert got == ["claude", "recorded"]
+
+
+def test_an_unwritable_fixture_folder_never_loses_a_paid_for_reply(tmp_path):
+    """On Lambda /var/task is read-only: saving the replay fixture failed and was reported as a failed AI call."""
+    import os
+    ro = tmp_path / "ro"; ro.mkdir(); os.chmod(ro, 0o500)
+    try:
+        msg = SimpleNamespace(content=[SimpleNamespace(type="text", text='{"ok": 1}')], usage=SimpleNamespace(input_tokens=7, output_tokens=3))
+        sdk = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: msg))
+        r = req()
+        out = LiveClient(sdk=sdk, limiter=SimpleNamespace(acquire=lambda: None), fixtures_root=ro / "sub").complete_many([r])[r.custom_id]
+        assert not isinstance(out, Exception) and out.input_tokens == 7 and out.provider == "claude"
+    finally:
+        os.chmod(ro, 0o700)

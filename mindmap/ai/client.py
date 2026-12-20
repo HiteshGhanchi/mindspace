@@ -19,9 +19,11 @@ from pathlib import Path
 
 from mindmap.ai import tokens
 from mindmap.ai.ratelimit import make_bucket
+from mindmap.common.logging import get_logger
 from mindmap.common.settings import ROOT, rules, settings
 
 FIXTURES = ROOT / "fixtures"
+log = get_logger("ai_client")
 
 
 class FixtureMissing(Exception):
@@ -68,15 +70,20 @@ def fixture_path(req: AIRequest, root: Path = FIXTURES) -> Path:
 
 
 def save_fixture(req: AIRequest, resp: AIResponse, source: str, root: Path = FIXTURES) -> None:
-    path = fixture_path(req, root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    body: dict = {"prompt_type": req.prompt_type, "subject": req.subject, "model": req.model, "source": source}
+    """Keep every live reply so recorded mode can replay it. Best-effort: on Lambda the code folder is read-only, and a failed
+    save must never turn a paid-for reply into an error."""
     try:
-        from mindmap.ai.schemas import parse_json
-        body["response"] = parse_json(resp.text)
-    except Exception:
-        body["response_text"] = resp.text
-    path.write_text(json.dumps(body, indent=1, ensure_ascii=False) + "\n")
+        path = fixture_path(req, root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        body: dict = {"prompt_type": req.prompt_type, "subject": req.subject, "model": req.model, "source": source}
+        try:
+            from mindmap.ai.schemas import parse_json
+            body["response"] = parse_json(resp.text)
+        except Exception:
+            body["response_text"] = resp.text
+        path.write_text(json.dumps(body, indent=1, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        log.warning("fixture not saved (%s): %s", path if "path" in dir() else req.subject, exc)
 
 
 class RecordedClient:
