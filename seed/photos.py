@@ -96,10 +96,11 @@ def main() -> None:
     for aid, rec in truth.items():
         rng = random.Random(f"photo-{aid}")
         for qid, tr in rec["questions"].items():
-            if (aid, qid) in real_keys or tr["answer"] is None:
+            long_skip = tr["answer"] is None and tr["time_s"] >= 120      # gave up, but did rough work
+            if (aid, qid) in real_keys or (tr["answer"] is None and not long_skip):
                 continue
             slow = tr["time_s"] >= 1.4 * med.get((rec["test_id"], qid), 10**9)
-            if not (tr["correct"] is False or slow or rng.random() < 0.15):
+            if not (tr["correct"] is False or slow or long_skip or rng.random() < 0.15):
                 continue
             rel = f"placeholder/{aid}/{qid}_1.jpg"
             save(paper(f"PLACEHOLDER  {aid}  {qid}  (generated)", f"{aid}{qid}"), PHOTOS / rel)

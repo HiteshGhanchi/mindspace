@@ -249,6 +249,14 @@
  },
  {
   "attempt_id": "att_8813",
+  "question_id": "Q19",
+  "slot": 1,
+  "file": "placeholder/att_8813/Q19_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_8813",
   "question_id": "Q21",
   "slot": 1,
   "file": "placeholder/att_8813/Q21_1.jpg",
@@ -500,6 +508,14 @@
   "question_id": "Q2",
   "slot": 1,
   "file": "placeholder/att_8815/Q2_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_8815",
+  "question_id": "Q20",
+  "slot": 1,
+  "file": "placeholder/att_8815/Q20_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },

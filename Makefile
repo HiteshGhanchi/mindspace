@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -42,6 +42,12 @@ photos-demo:   ## narrated M4 demo: photo links, intake checks, rough_work_ref r
 
 photos:        ## upload + intake every photo in photos/manifest.json
 	@$(PY) -m mindmap.ingestion.run photos
+
+analyze:       ## run S1-S3 (orchestrator) for all taken tests, or TEST=GT1
+	@$(PY) -m mindmap.orchestrator.run $(TEST)
+
+analyze-show:  ## M5 example: att_8812 Q14 fact, class median, triage labels
+	@$(PY) -m mindmap.analysis.show
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show
