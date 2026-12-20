@@ -7,6 +7,8 @@ one AI call per triaged question, writes a verified post-test insight ("Q14: sub
 saveable"), updates a structured profile that tracks which problems recur or get resolved, and plans the next test.
 Three AI calls in total, all small, all validated by code; a read-only UI shows every result, every prompt and the token ledger.
 
+**This repo is a working slice of a larger design.** [The system we want to build](#the-system-we-want-to-build-the-design) summarises the three design documents in `docs/`; [What this demo covers](#what-this-demo-covers-of-that-design) says, area by area, what is built, simplified or not built.
+
 ## Run it
 
 Prerequisites: Docker with Compose, Python 3.11+. No API key needed (default `AI_MODE=recorded` replays stored responses).
@@ -38,6 +40,137 @@ Handy single steps: `make ingest-demo` · `make photos-demo` · `make analyze-sh
 | **Deliverable: architecture + data/memory schema + working prototype** | `docs/architecture-mapping.md`, `docs/schema.md`, this repo. |
 
 The narrated `make demo` follows one record, **att_8812 Q14**, through every step and prints each of the three prompts once.
+
+## The system we want to build (the design)
+
+Three design documents in `docs/` describe the full system. This section summarises them; the prototype is a working slice of it.
+
+* [Student Mindmap · system design](<docs/Student Mindmap · system design.md>): problem, scope, architecture, data model, rules, costs, timeline.
+* [Student Mindmap · AI blocks](<docs/Student Mindmap · AI blocks.md>): the three AI calls: prompt tables, samples, output schemas, checks, cost.
+* [Student Mindmap · Scaling step by step](<docs/Student Mindmap · Scaling step by step.md>): how each step scales from 5,000 to 100,000 and 1M students.
+
+### What it is for
+Brillianse sells to institutions; the student is the user. Mindmap turns each student's exam telemetry and rough-work photos into a
+small, structured memory, and an AI reads that memory to give **post-exam feedback** and a **pre-exam test-taking strategy**. "Weak areas"
+means two things, both first-class in the student model: *conceptual* (concept tags) and *behavioural* (patterns such as pacing, order, answer changes, fatigue).
+The scored constraint is token efficiency: no raw logs, rough work or history dumped into prompts.
+
+### Principles
+1. **Rules first, AI second.** Code computes every fact, class statistic, triage choice and number; the AI is used only for judgement,
+   in exactly three places: one Claude Haiku 5.5 call per *triaged question*, one per *student per test*, one per *student before a test*.
+2. **No prompt dumping.** Three memory layers (question card, test summary, fixed-size profile); prompts carry conclusions and 5-test
+   trends, about 1k tokens whatever the history length.
+3. **Local-first telemetry.** Events go to an on-device log and upload every 5 minutes straight to S3, so servers carry almost no exam-time traffic.
+4. **Postgres is the record, SQS is the work.** Stateless workers pull jobs from queues and autoscale on queue depth; photo rulings run as batch inference.
+5. **Generate once, serve forever.** Every AI output is stored by `(subject, type, input_hash, prompt_version)`; a student always sees the same answer, there is no regenerate button, and re-runs spend no tokens.
+6. **Guardrails on every AI output.** Fixed schemas with IDs and enums we own, validated by code; one retry (Sonnet for rulings), then a code fallback.
+
+### Assumptions
+The exam/grading module ("the host") owns questions, keys, concept tags, a teacher's reference solution and the test layout; Mindmap is part of the same platform.
+A chapter that appears in a test has been taught (coverage is not tracked). Expected time, difficulty and approach timings are *derived from the class*, not given.
+During the exam only behaviour telemetry is collected (the host saves and grades answers). Photos are uploaded after the exam straight to our S3.
+Telemetry feeds feedback, not marks, so anti-cheating is out of scope. Design load: 5,000 students per test normally, 100,000 as the stress case.
+
+### The five phases
+| Phase | What happens |
+|---|---|
+| 1. Question context (test published) | Sync questions, keys, tags, reference solutions and layout from the host (edits create a new version); transcribe a handwritten reference once with Sonnet 5.5 vision; at close, derive question stats and bundle the test context (~2 MB) into Redis so 5,000 workers cause one Postgres read, not 450,000. |
+| 2. Ingestion (during and right after the test) | Device log -> 5-minute gzip chunks -> S3 (pre-signed link fetched once at exam start) -> chunk queue -> event writer. After close: an attempt closer checks sequence gaps (complete / partial / auto-closed), then an ingestion job joins events with the host's exam results; the official result wins. Photos: one link call per student, resized on the phone to 1008x1344 (~150 KB), photo queue, intake (pHash duplicates, OpenCV blur/blank, upright rotation). |
+| 3. Analysis (after close) | S1 facts, S2 class stats (barrier), S3 triage, **S4 AI ruling**, S5 approach timing (barrier), S6 attempt card. |
+| 4. Memory (once per test) | Cards -> test summary (code, ~600 tokens) -> **AI test insight** -> blend into the fixed-size student profile. |
+| 5. Prompts (on schedule) | Post-exam insight ready when analysis ends; **AI pre-exam strategy** generated 24 hours before the next test. |
+
+### Analysis rules (all plain code with fixed thresholds)
+* **S1 facts:** visit time from `question_entered` to `question_left` on the monotonic clock, with time between `app_backgrounded` and `app_foregrounded` cut out; visits, first-answer time, answer path (each change labelled wrong->right, right->wrong, wrong->wrong), outcome (correct / wrong / skipped / not reached), position, review flag. Provisional correctness against the key right after close; the host's grade overrides it, and a key change re-runs only S1, S2 and S6, never the photo rulings.
+* **S2 class stats** (timed tests with complete telemetry only): correct rate (correct / answered), median and quartiles of correct solvers' time, small classes blended with the concept median under 30 solvers, difficulty band (easy >= 70%, hard < 40%).
+* **S3 triage:** speed ratio `r = time / median of correct solvers`; bands fast < 0.7, normal, slow 1.5-2.5, very slow > 2.5; decisiveness labels; a guess flag under 0.2x the median. Photos are read when a question is wrong, `r >= 1.5` or the answer changed (up to 15 per student), plus up to 25 fast correct solvers per question across the class so fast approaches are *discovered*.
+* **S4 ruling (AI):** one Haiku 5.5 request per triaged question with all that question's photos (max 4), the question, the approach list with fixed IDs and the teacher's reference steps, and the rule labels. Output: approach_id (from the list), matches_specified, error type and step, 12 work-quality checks, confidence. Never raw events. Low confidence (< 0.7), invalid JSON or a failed check re-runs once on Sonnet 5.5.
+* **S5 approach timing:** median time per approach among correct solvers, used only with at least 10 solvers.
+* **S6 attempt card:** a 12-row first-match diagnosis table (not reached, skipped easy, skipped wisely, likely guess, marking slip, careless slip, concept gap, time sink, lucky-guess suspect, correct but slow method, correct but hesitant, mastered) with guardrails on the AI ruling. **Minutes saveable = your time - the teacher method's median**, computed by code.
+
+### Memory
+| Layer | Contents | Size |
+|---|---|---|
+| 1. Question card | one row per student per question: facts + class stats + ruling + checks + computed numbers; the compact prompt line is rendered at prompt time, never stored | grows with tests; never sent whole |
+| 2. Test summary (code) + insight (AI) | ~600-token summary (overall, time, by section, by format, by concept, skills, behaviour, accuracy by hour, rule-based findings); then one Haiku call reads it plus 12-15 flagged lines (~1.1k tokens) and returns 3-5 ranked issues with evidence, 2 strengths and a short debrief | one per test |
+| 3. Profile (fixed size) | `concept_state` (mastery, confidence, trend, status strong/ok/weak/rusty/unknown), `skill_state` (calculation, concept, working habits, presentation, rolled up from the 12 checks), `format_skill`, `section_profile`, `behaviour_trait` (fixed code-defined list), and repair fields on each tracked row | the same size forever (~2-4 KB) |
+
+Update rules: measured-every-test rows blend 70% old / 30% new (only with 5+ questions); concept mastery updates only when the concept appears, with
+`alpha = max(0.3, 1/(confidence+1))`, and **fades by time, not by test count** (confidence halves every 60 days unseen; a returning chapter is
+"rusty", not "weak", and the strategy blends it with a fallback). **Repair tracking** lives on existing rows, so the profile stays fixed size: each finding has
+a `(type, target)` key and a measurable target checked by code; status new -> open -> improving -> resolved (met twice in a row) -> recurring; every action id has a code check ("started with Chemistry?") stored as `action followed`.
+
+### The three AI blocks
+| # | Block | When | Calls per 5,000-student test | Input | Output |
+|---|---|---|---|---|---|
+| 1 | Question ruling (S4) | per triaged question | ~50,000 | photos + question + approaches + labels (~4.7k tokens with 2 photos) | `question_ruling` |
+| 2 | Test insight | per student per test | 5,000 | summary + flagged lines (~1.2k) | headline <= 20 words, findings with evidence refs, <= 3 actions from an allowed list |
+| 3 | Pre-exam strategy | 24 h before a test | 5,000 | layout + <= 5-test trends + behaviour + active problems "(seen/5, fix not tried)" + weak concepts + last 5 headlines + 3 candidate plans (~1.15k) | picked plan, +-10% adjustments, allowed rules, why in <= 3 lines |
+
+Code builds every prompt from stored rows with a filter and a cap on each line (same rows -> same text -> same `input_hash`), validates every output (schema, allowed values, every number present in the input, plan times add up, permutation, allowed rules) and falls back to a template. The pre-exam planner scores section orders and time boxes in code and sends the best candidates; strategy rules (hard stop at 2.5x the median, answer only if P(correct) > 20% at +4/-1, two passes, keep the first answer unless a specific error is found, arithmetic recheck, written answers first...) fire only with enough evidence across tests.
+
+### Scale and operations
+Work is split into small idempotent jobs. **Job workers** (Argo Indexed Jobs, bundles of 100 students, one bulk read and one bulk upsert per pod) run the steps whose work is known up front; **queue workers** (KEDA-scaled Deployments on SQS: chunk, photo, prompt, insight, strategy) run the work that arrives. Argo Workflows orders the stages and holds the barriers. Photo rulings default to **Case A, Bedrock batch inference** (JSONL files of ~20k prompts, half price, plan for up to 24 h); **Case B** is one call at a time through a Redis token-bucket under the tokens-per-minute quota (same-day feedback, small tests), with a hybrid deadline option. A transactional outbox keeps Postgres and SQS consistent; PgBouncer protects Postgres; Karpenter or a fixed node pool supplies nodes. Four limits set the ceiling: Bedrock quotas, batch finish time, the single Postgres write path and students' own networks.
+
+### Cost and timeline (design numbers)
+| | 5,000 students | 100,000 students |
+|---|---|---|
+| System design doc (20 photo questions, 10% Sonnet retries) | ~$72 (~$0.014/student); ~$37 with triage to ~10 photo questions | ~$1,440 (~$720 with triage) |
+| AI blocks doc (~50k rulings at 4.7k tokens, ~1% retries) | ~$22 batch / ~$44 one by one | ~$440 / ~$870 |
+
+Timeline for 5,000: 15-minute grace, S1-S3 ~10 minutes, photo deadline close + 2 h, S4 up to a day as batch (~1 h one by one at 4M TPM), summaries and profile minutes, insights minutes, strategies for everyone a few minutes. Storage per test: ~150 MB of chunks, ~18 GB of photos, ~5M event rows.
+
+### Open questions in the design
+Does the host provide step-wise reference solutions for every question? What are the account's Bedrock quotas? How long may photos and telemetry be kept (contract, India's DPDP Act)? What confidence threshold balances retry cost against ruling quality (measure on ~100 real rough-work photos)?
+
+## What this demo covers of that design
+
+Legend: **Built** = implemented and exercised by `make demo`; **Simplified** = a working version with less than the design; **Not built** = described in the design only.
+
+| Area | Design | In this prototype | Status |
+|---|---|---|---|
+| **Principles** | Rules first, AI second; no prompt dumping; generate once; guardrails | All six hold. Code does every number; 3 AI calls; cache keyed `(subject, type, input_hash, prompt_version)` with per-key lock; five pytest guards | **Built** |
+| **Question context** | Host sync, versioning, concept taxonomy with parent, reference transcriber, derived `question_stats` and `approach` with embeddings, Redis context bundle, retention | Seeded question bank (130 questions, 30 flat concepts, 4 fixed approach ids each, reference steps as seed text). Class stats computed from the data. No host, versioning, transcriber, embeddings, bundle or retention | **Simplified** |
+| **Device and upload** | SQLite/IndexedDB log, 5-minute gzip chunks, direct to S3, link fetched once at start, offline retry | Device simulator with a SQLite log and 5-minute sealed chunks, offline outbox flushed newest-first on reconnect. A link is requested **per chunk** (not once at start) | **Simplified** |
+| **Chunk to Postgres** | S3 notice -> SQS -> event writer, idempotent, DLQ after 5 failures | Same flow with MinIO + ElasticMQ; a **polling shim** replaces the S3 notice; idempotent on `(attempt, chunk_no)` and `event_id`; DLQ after 3 | **Built** (shim) |
+| **Close-out** | Attempt closer (complete / partial / auto-closed), join with host results, official grade wins, partial attempts out of class stats | Not built: answers are checked against the key straight from the events; there is no `exam_result` table, no closer, no partial handling | **Not built** |
+| **Photos** | One link call per student, phone resize to 1008x1344 and blur check, pHash, OpenCV blur/blank, upright rotation, max 4 per question | One link call (max 4 per question), server-side size/type, blur/blank, pHash duplicates, EXIF rotation. No phone-side resize; images are downscaled to <= 1,024 px when sent to the AI | **Simplified** |
+| **S1 facts** | Background time cut out; first-answer time; path labels; skipped vs not reached; position and minute | Time, visits, visit order, final answer, status, review flag, answer changes with direction. **Background time is not subtracted**; skipped and not-reached are one status | **Simplified** |
+| **S2 class stats** | correct / answered, quartiles, small-class blending, difficulty bands, complete-telemetry tests only | Median of correct solvers (lower median) over the 200-student background class, in a barrier. `pct_correct` divides by all attempts (not answered); no quartiles, blending or derived difficulty | **Simplified** |
+| **S3 triage** | Speed bands (fast < 0.7, very slow > 2.5), guess flag, decisiveness, cap 15, plus 25 fast class solvers per question | `r`, 3 buckets (fast <= 0.6, slow >= 1.5), labels wrong / slow_correct / right_to_wrong / long_skip, selection needs a good photo. **No cap and no fast-solver sampling** | **Simplified** |
+| **S4 ruling** | Haiku with photos, retry Sonnet, richer `question_ruling` (work_present, behaviour_read, diagnosis, rationale), batch on Bedrock | Haiku -> Sonnet retry (invalid output or confidence < 0.7), Pydantic validation, `approach_id` must be in the list, guardrails against the logged facts. Schema is the shorter one from the AI-blocks doc, with its own error enum and 12 checks. **Recorded replies are synthesised**; live/batch use the Anthropic SDK and were only run against stubs | **Simplified** |
+| **S5 approach timing** | Embedding match to a catalogue, >= 10 solvers | Median per fixed approach id with >= 10 correct solvers; class approach labels come from the simulator | **Simplified** |
+| **S6 attempt card** | 12-row diagnosis table, minutes saveable by code | 10 diagnoses (ok, inefficient_method, time_sink, sign/calculation/concept error, careless_guess, changed_right_to_wrong, unclassified_wrong, skipped), AI guardrails, **minutes saveable by code**: `686 s - 176 s = 8.5 min` for att_8812 Q14. No marking-slip, lucky-guess, hesitant or skipped-easy/wisely rows | **Simplified** |
+| **Layer 2 summary** | ~600 tokens: format, accuracy by hour, navigation style, marks/min, review follow-through, 8 rule-based findings | Totals, sections (accuracy, time vs class-typical), concepts, diagnosis counts, time sinks (>= 3 min or >= 2x with >= 1.5 min; 5 stored, <= 10 sent), behaviour facts. **No format, by-hour, navigation-style or marks/min parts, and no rule-based findings table** | **Simplified** |
+| **Layer 2 insight (AI)** | Summary + flagged lines, evidence-linked findings, allowed action list, checks, template fallback | Prompt of summary lines with ids (~1.2k tokens), headline <= 20 words, findings with evidence refs and `impact_min`, <= 3 actions from an allowed list of 8; **9 code checks**; Haiku -> Sonnet -> template | **Built** |
+| **Layer 3 profile** | concept / skill / format / section / trait tables, status strong/ok/weak/rusty, trend, rusty fallback, 70/30 blends, skills rolled up from the 12 checks | Fixed **44 rows per student** (30 concepts, 5 skills, 3 sections, 6 traits); `alpha = max(0.3, 1/(c+1))` for all rows; confidence halves per 60 days; repair fields and statuses; actions judged by code. **No `format_skill`, no strong/weak/rusty statuses, no trend, skills come from diagnoses not from the 12 checks, no 70/30 rule** | **Simplified** |
+| **Repair tracking** | `(type, target)` finding keys, measurable targets, status new -> open (2nd test) -> improving -> resolved -> recurring | Same statuses and the 2-clean-tests rule, but `open` on the first problem; actions (not findings) map to rows; "followed" uses proxies (specified approach used, sign-care check, behaviour absent); `drill_concept` is not observable | **Simplified** |
+| **AI 3 strategy** | Planner scores orders with fatigue minute, best candidates, 24 h before test, rule library | Planner scores **72 plans** (6 orders x 3 time boxes x 2 caps x 2 endgame rules) with a small documented model, keeps 3; Haiku picks and adjusts +-10%; code validates 11 checks with template fallback; prompt <= 1,500 tokens; plan-vs-actual check unit-tested and dry-run on GT3. **No fatigue-minute model, rusty-chapter blending, P(correct) > 20% rule, two-pass or written-first rules; not scheduled 24 h ahead** | **Simplified** |
+| **Prompt building** | Templates, filter + cap per line, `input_hash`, Redis copy | Done by code line by line with caps; builders drop the lowest-priority lines until the prompt fits 1,500 tokens. Postgres cache only (no Redis hot copy) | **Built** |
+| **Token proof** | ~1k tokens flat regardless of history | Chart of naive vs Mindmap over 10 tests (21k -> 189k vs 1.1-1.3k), ledger, budget, five guards | **Built** |
+| **Orchestration** | Argo Workflows + Indexed Jobs of 100 + barriers | `orchestrator/run.py` + `stages.py` run 9 stages in order, bundles of 100 in a process pool, barriers at S2 and S5, resumable via `stage_run`, failed bundle re-runs alone | **Built** (stand-in) |
+| **Queue workers and autoscaling** | KEDA on SQS depth, caps from Bedrock quota and Postgres | Plain Python loops on ElasticMQ; no autoscaling, no sizing | **Not built** (mapped in `docs/architecture-mapping.md`) |
+| **Bedrock batch and on-demand** | JSONL to S3, batch jobs of ~20k, result reader, quotas, hybrid deadline, cross-region | `AI_MODE=batch` uses the Anthropic Message Batches API (write JSONL, submit, poll, read by `custom_id`); `live` has the Redis token bucket. **No Bedrock code**, dispatcher, result reader or hybrid deadline | **Simplified** |
+| **Operations** | Transactional outbox, PgBouncer, partitioned tables, retention (Parquet, Glacier), DPDP | None | **Not built** |
+| **Read model** | Student app reads stored results only | Read-only FastAPI UI (4 pages + JSON API), GET-only, tested | **Built** |
+
+### Where the design documents disagree with each other
+These are worth settling before building the full system; the prototype follows the brief and the AI-blocks doc where they differ.
+
+* **Cost:** the system design says ~$72 per 5,000 students (20 photo questions each, 10% Sonnet retries); the AI-blocks doc says ~$22 batch (~50k rulings, ~1% retries); the scaling doc agrees with the latter. The prototype measures **$18.56** (13.5 rulings per student at ~1.2k tokens, one photo, 1.9% retries) but with smaller prompts than either, so it is a lower-bound illustration, not a confirmation.
+* **Ruling schema:** the system design lists `work_present`, `behaviour_read`, `diagnosis`, `rationale`; the AI-blocks doc a shorter schema with `error_type` none / concept / formula / sign / arithmetic / setup / incomplete / unreadable. The three documents (and the prototype) each use a different list of 12 checks.
+* **Candidate plans:** "best 2" in the system design, "top 3" in the AI-blocks doc (the prototype keeps 3).
+* **Failure handling:** dead-letter after 5 failures in the design; the prototype's queues use 3.
+* **Profile blending:** "70% old / 30% new" for measured rows vs `alpha = max(0.3, 1/(confidence+1))` for concepts; the prototype uses the alpha rule everywhere.
+* **Insight actions:** the allowed list is `reorder_sections, time_cap, practise_concept, practise_approach, review_last_10...` in the doc and `practice_method, timebox, recheck_signs, start_strongest, final_review, no_blind_guess, keep_first_answer, drill_concept` in the prototype.
+
+### Suggested next steps to close the gap
+1. Real host integration: `exam_result`, attempt closer, provisional-vs-official grading, background-time subtraction.
+2. Reconcile one ruling schema and one 12-check list, roll the checks up into the four skills, add `format_skill` and strong/weak/rusty statuses.
+3. Layer 2: format, accuracy-by-hour, navigation style, marks/min and the rule-based findings table; fatigue minute for the planner.
+4. S3/S5: fast-solver sampling across the class, embedding-based approach discovery (replacing the simulator's class labels with real rulings).
+5. Bedrock batch dispatcher and result reader, KEDA/Argo manifests, Redis context bundle and hot cache, outbox, retention.
+6. Measure confidence threshold and ruling accuracy on ~100 real rough-work photos; replace the synthesised fixtures with real model output.
 
 ## Architecture (full diagram: [docs/architecture-mapping.md](docs/architecture-mapping.md))
 

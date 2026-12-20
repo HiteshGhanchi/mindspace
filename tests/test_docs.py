@@ -31,8 +31,20 @@ def test_every_make_target_mentioned_in_readme_exists():
 
 
 def test_readme_links_point_to_files_that_exist():
-    for link in re.findall(r"\]\(((?!http)[^)#]+)\)", README):
-        assert (ROOT / link).exists(), link
+    from urllib.parse import unquote
+    for link in re.findall(r"\]\(<?((?!http)[^)#>]+)>?\)", README):
+        assert (ROOT / unquote(link)).exists(), link
+
+
+def test_design_docs_are_linked_and_the_gap_table_covers_every_area():
+    for name in ("system design", "AI blocks", "Scaling step by step"):
+        assert (ROOT / "docs" / f"Student Mindmap \u00b7 {name}.md").exists(), name
+        assert f"Student Mindmap \u00b7 {name}.md" in README
+    assert "## What this demo covers of that design" in README and "## The system we want to build (the design)" in README
+    for status in ("**Built**", "**Simplified**", "**Not built**"):
+        assert status in README
+    for area in ("Question context", "Close-out", "S4 ruling", "Layer 3 profile", "AI 3 strategy", "Bedrock batch", "Operations"):
+        assert area in README, area
 
 
 def test_token_numbers_in_docs_match_the_proof_file():
