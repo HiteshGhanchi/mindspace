@@ -2,7 +2,7 @@
 # M3: Lambdas (API, event writer, photo intake), SQS triggers, S3 -> SQS notifications, API Gateway HTTP API. Idempotent.
 . "$(dirname "$0")/common.sh"
 cd "$(dirname "$0")/../.."
-FN_API=$PREFIX-api; FN_EW=$PREFIX-event-writer; FN_PI=$PREFIX-photo-intake; ROLE=$PREFIX-lambda-role
+FN_STAGE=$PREFIX-stage; FN_API=$PREFIX-api; FN_EW=$PREFIX-event-writer; FN_PI=$PREFIX-photo-intake; ROLE=$PREFIX-lambda-role
 TEL=$PREFIX-$ACCOUNT-telemetry; PHO=$PREFIX-$ACCOUNT-photos; ART=$PREFIX-$ACCOUNT-batch
 WEB_ORIGINS=${WEB_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
 qarn() { aws sqs get-queue-attributes --queue-url "$(aws sqs get-queue-url --queue-name "$1" --query QueueUrl --output text)" --attribute-names QueueArn --query Attributes.QueueArn --output text; }
@@ -19,11 +19,13 @@ aws iam attach-role-policy --role-name $ROLE --policy-arn arn:aws:iam::aws:polic
 aws iam put-role-policy --role-name $ROLE --policy-name mindmap-access --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[
  {\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$TEL\",\"arn:aws:s3:::$TEL/*\",\"arn:aws:s3:::$PHO\",\"arn:aws:s3:::$PHO/*\",\"arn:aws:s3:::$ART\",\"arn:aws:s3:::$ART/*\"]},
  {\"Effect\":\"Allow\",\"Action\":[\"sqs:ReceiveMessage\",\"sqs:DeleteMessage\",\"sqs:GetQueueAttributes\",\"sqs:GetQueueUrl\",\"sqs:SendMessage\"],\"Resource\":\"arn:aws:sqs:$AWS_REGION:$ACCOUNT:$PREFIX-*\"},
+ {\"Effect\":\"Allow\",\"Action\":[\"states:StartExecution\",\"states:DescribeExecution\"],\"Resource\":[\"arn:aws:states:$AWS_REGION:$ACCOUNT:stateMachine:$PREFIX-pipeline\",\"arn:aws:states:$AWS_REGION:$ACCOUNT:execution:$PREFIX-pipeline:*\"]},
  {\"Effect\":\"Allow\",\"Action\":\"ssm:GetParameter\",\"Resource\":\"arn:aws:ssm:$AWS_REGION:$ACCOUNT:parameter/$PREFIX/*\"}]}"
 ROLE_ARN=arn:aws:iam::$ACCOUNT:role/$ROLE
 
 echo "== Lambda functions"
-ENVV="Variables={ENV=cloud,DATABASE_URL_SSM=/$PREFIX/database-url,DEMO_CODE_SSM=/$PREFIX/demo-code,ANTHROPIC_API_KEY_SSM=/$PREFIX/anthropic-api-key,AI_PROVIDER=claude,AI_MODE=live,S3_BUCKET_TELEMETRY=$TEL,S3_BUCKET_PHOTOS=$PHO,SQS_CHUNK_QUEUE=$PREFIX-chunk,SQS_PHOTO_QUEUE=$PREFIX-photo,SQS_CHUNK_DLQ=$PREFIX-chunk-dlq,SQS_PHOTO_DLQ=$PREFIX-photo-dlq,WEB_ORIGINS=\"$WEB_ORIGINS\"}"
+SM_ARN=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='$PREFIX-pipeline'].stateMachineArn | [0]" --output text 2>/dev/null); [ "$SM_ARN" = "None" ] && SM_ARN=""
+ENVV="Variables={STATE_MACHINE_ARN=$SM_ARN,ENV=cloud,DATABASE_URL_SSM=/$PREFIX/database-url,DEMO_CODE_SSM=/$PREFIX/demo-code,ANTHROPIC_API_KEY_SSM=/$PREFIX/anthropic-api-key,AI_PROVIDER=claude,AI_MODE=live,S3_BUCKET_TELEMETRY=$TEL,S3_BUCKET_PHOTOS=$PHO,SQS_CHUNK_QUEUE=$PREFIX-chunk,SQS_PHOTO_QUEUE=$PREFIX-photo,SQS_CHUNK_DLQ=$PREFIX-chunk-dlq,SQS_PHOTO_DLQ=$PREFIX-photo-dlq,WEB_ORIGINS=\"$WEB_ORIGINS\"}"
 deploy_fn() {  # name handler memory timeout
   if aws lambda get-function --function-name "$1" >/dev/null 2>&1; then
     aws lambda update-function-code --function-name "$1" --s3-bucket $ART --s3-key $KEY >/dev/null
@@ -40,6 +42,7 @@ deploy_fn() {  # name handler memory timeout
   aws logs put-retention-policy --log-group-name "/aws/lambda/$1" --retention-in-days 14
 }
 deploy_fn $FN_API handlers.api.handler 512 29
+deploy_fn $FN_STAGE handlers.stage.handler 1024 300
 deploy_fn $FN_EW  handlers.event_writer.handler 512 60
 deploy_fn $FN_PI  handlers.photo_intake.handler 1024 60
 

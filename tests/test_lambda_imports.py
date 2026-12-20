@@ -17,7 +17,7 @@ def test_handlers_import_without_unpackaged_dependencies():
                 if name.split(".")[0] in BLOCK:
                     raise ModuleNotFoundError(f"blocked (not in the Lambda package): {name}")
         sys.meta_path.insert(0, Blocker())
-        import handlers.api, handlers.event_writer, handlers.photo_intake
+        import handlers.api, handlers.event_writer, handlers.photo_intake, handlers.stage
         print("imports ok")
     """)
     env = {"ENV": "cloud", "DATABASE_URL": "postgresql://u:p@ep-x-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",

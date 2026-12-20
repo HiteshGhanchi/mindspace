@@ -193,11 +193,17 @@ def photos(attempt_id: str) -> dict:
     return {"photos": rows}
 
 
+def _console_url(execution_arn: str) -> str:
+    region = os.getenv("AWS_REGION", "ap-south-1")
+    return f"https://{region}.console.aws.amazon.com/states/home?region={region}#/v2/executions/details/{execution_arn}"
+
+
 @router.post("/api/exam/{attempt_id}/analyse", dependencies=[Depends(need_code)])
 def analyse(attempt_id: str, request: Request) -> dict:
+    """Start the analysis: a Step Functions execution in the cloud (STATE_MACHINE_ARN set), a local thread otherwise."""
     from mindmap.ai import limits
     with db.connect() as con:
-        row = con.execute("SELECT status FROM attempt WHERE attempt_id=%s", (attempt_id,)).fetchone()
+        row = con.execute("SELECT status, student_id, test_id FROM attempt WHERE attempt_id=%s", (attempt_id,)).fetchone()
         chunks = con.execute("SELECT count(*) FROM telemetry_chunk WHERE attempt_id=%s", (attempt_id,)).fetchone()[0]
     if not row:
         raise HTTPException(404, "unknown attempt")
@@ -207,7 +213,25 @@ def analyse(attempt_id: str, request: Request) -> dict:
         left = limits.consume("analysis", limits.visitor(request.client.host if request.client else None))
     except limits.LimitReached as e:
         raise HTTPException(429, str(e))
-    return {"started": attempt_run.start(attempt_id), "analysis_runs_left_today": left}
+    arn = os.getenv("STATE_MACHINE_ARN")
+    if not arn:
+        return {"started": attempt_run.start(attempt_id), "analysis_runs_left_today": left, "engine": "local thread"}
+    import json
+    import time
+
+    import boto3
+
+    from mindmap.ai.client import provider_name
+    attempt_run.init(attempt_id)
+    ex = boto3.client("stepfunctions").start_execution(
+        stateMachineArn=arn, name=f"{attempt_id}-{int(time.time())}",
+        input=json.dumps({"tests": [row[2]], "attempt_ids": [attempt_id], "students": [row[1]], "strategy_test": attempt_run.UPCOMING,
+                          "provider": "claude" if provider_name() == "claude" else "recorded"}))
+    with db.connect() as con:
+        con.execute("UPDATE attempt SET analysis_execution=%s WHERE attempt_id=%s", (ex["executionArn"], attempt_id))
+        con.commit()
+    return {"started": True, "analysis_runs_left_today": left, "engine": "step-functions", "execution": ex["executionArn"],
+            "console_url": _console_url(ex["executionArn"])}
 
 
 @router.get("/api/ai/status")
@@ -219,7 +243,17 @@ def ai_status() -> dict:
 
 @router.get("/api/exam/{attempt_id}/progress")
 def progress(attempt_id: str) -> dict:
-    return attempt_run.progress(attempt_id)
+    out = attempt_run.progress(attempt_id)
+    with db.connect() as con:
+        r = con.execute("SELECT analysis_execution FROM attempt WHERE attempt_id=%s", (attempt_id,)).fetchone()
+    if r and r[0] and os.getenv("STATE_MACHINE_ARN"):
+        import boto3
+        d = boto3.client("stepfunctions").describe_execution(executionArn=r[0])
+        out["execution"] = {"status": d["status"], "console_url": _console_url(r[0])}
+        out["running"] = d["status"] == "RUNNING"
+        if d["status"] in ("FAILED", "TIMED_OUT", "ABORTED"):
+            out["failed"] = True
+    return out
 
 
 @router.get("/api/attempt/{attempt_id}/card/{question_id}")

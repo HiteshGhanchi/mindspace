@@ -1,16 +1,15 @@
-"""Run the analysis for ONE attempt (the reviewer's own) and record per-stage progress.
+"""Stage logic for the analysis pipeline, shared by the Step Functions Lambda (handlers/stage.py) and the local thread runner.
 
-Same stage functions as the batch orchestrator, called with a one-attempt bundle. The class baseline for the
-demo test is seeded (exam.ensure_demo_test), so S2 and S5 are 'baseline' steps here. When no AI reply is
-available for a photo (recorded mode with no fixture), S4 is reported as skipped for that question and the
-card falls back to facts only.
+STAGES is the order; STAGE_FUNCS runs one stage for (test, attempt ids); DETAIL describes the result of one stage for one attempt
+(shown on the progress page). The demo test's class baseline is seeded (exam.ensure_baseline), so S2 and S5 are 'baseline' steps
+for it. When no AI reply exists for a photo (recorded mode, new attempt) S4 reports that and cards use facts only.
 """
 from __future__ import annotations
 
 import threading
 import traceback
 
-from mindmap.analysis import s1_facts, s3_triage, s4_ruling, s6_cards
+from mindmap.analysis import s1_facts, s2_class_stats, s3_triage, s4_ruling, s5_approach, s6_cards
 from mindmap.common import db
 from mindmap.memory import layer2_insight, layer2_summary, layer3_profile
 from mindmap.strategy import run as strategy_run
@@ -21,10 +20,77 @@ UPCOMING = "GT4"
 _running: set[str] = set()
 
 
-def _set(attempt_id: str, stage: str, status: str, detail: str = "") -> None:
+def _one(sql, *a):
+    with db.connect() as con:
+        return con.execute(sql, a).fetchone()
+
+
+def has_baseline(test: str) -> bool:
+    """Tests whose class numbers were seeded (the 5-minute demo test) skip S2/S5; real tests compute them."""
+    return _one("SELECT count(*) FROM class_stat WHERE test_id=%s", test)[0] > 0 and test == "DM1"
+
+
+def run_stage(stage: str, test: str, ids: list[str], client=None) -> int | None:
+    """Run one stage for one bundle (or the whole test for the single-job stages). Returns rows written when known."""
+    if stage == "s1_facts":
+        return s1_facts.run_bundle(test, ids)
+    if stage == "s2_class_stats":
+        return None if has_baseline(test) else s2_class_stats.run(test)
+    if stage == "s3_triage":
+        return s3_triage.run_bundle(test, ids)
+    if stage == "s4_ruling":
+        return s4_ruling.run_bundle(test, ids, client=client)
+    if stage == "s5_approach":
+        return None if has_baseline(test) else s5_approach.run(test)
+    if stage == "s6_cards":
+        return s6_cards.run_bundle(test, ids)
+    if stage == "l2_summary":
+        return layer2_summary.run_bundle(test, ids)
+    if stage == "l2_insight":
+        return layer2_insight.run_bundle(test, ids, client=client)
+    if stage == "l3_profile":
+        return layer3_profile.run_bundle(test, ids)
+    raise ValueError(f"unknown stage {stage}")
+
+
+def detail(stage: str, attempt_id: str) -> str:
+    """One-line result of a stage for one attempt, for the progress page."""
+    test = _one("SELECT test_id FROM attempt WHERE attempt_id=%s", attempt_id)[0]
+    if stage == "s1_facts":
+        a = _one("SELECT count(*) FILTER (WHERE status<>'skipped'), count(*) FROM question_fact WHERE attempt_id=%s", attempt_id)
+        return f"{a[1]} question facts; {a[0]} of {a[1]} answered"
+    if stage == "s2_class_stats":
+        n = _one("SELECT count(*) FROM class_stat WHERE test_id=%s", test)[0]
+        return f"class baseline for {n} questions" + (" (seeded from 200 simulated students)" if test == "DM1" else "")
+    if stage == "s3_triage":
+        sel, lab = _one("SELECT count(*) FILTER (WHERE selected), count(*) FILTER (WHERE cardinality(labels)>0) FROM triage WHERE attempt_id=%s", attempt_id)
+        return f"{sel} questions picked for AI ({lab} had a label; a photo is also needed)"
+    if stage == "s4_ruling":
+        got = _one("SELECT count(*) FROM ai_ruling WHERE attempt_id=%s", attempt_id)[0]
+        sel = _one("SELECT count(*) FROM triage WHERE attempt_id=%s AND selected", attempt_id)[0]
+        return f"{got} of {sel} rulings stored" + ("" if got or not sel else " (no AI reply available for these photos; cards use facts only)")
+    if stage == "s5_approach":
+        return f"{_one('SELECT count(*) FROM approach_timing WHERE test_id=%s', test)[0]} approach timings (baseline)"
+    if stage == "s6_cards":
+        n, sv = _one("SELECT count(*), coalesce(sum(minutes_saveable),0) FROM question_card WHERE attempt_id=%s", attempt_id)
+        return f"{n} question cards, {float(sv):.1f} min saveable"
+    if stage == "l2_summary":
+        return "test summary written"
+    if stage == "l2_insight":
+        r = _one("SELECT source, prompt_tokens FROM test_insight WHERE attempt_id=%s", attempt_id)
+        return f"insight by {r[0]}, prompt {r[1]} tokens, verified by code" if r else "no insight"
+    if stage == "l3_profile":
+        return "profile updated (44 rows)"
+    if stage == "strategy":
+        r = _one("SELECT p.source FROM strategy_plan p JOIN attempt a ON a.student_id=p.student_id WHERE a.attempt_id=%s AND p.test_id=%s", attempt_id, UPCOMING)
+        return f"plan for {UPCOMING} by {r[0]}" if r else "no plan"
+    return ""
+
+
+def set_status(attempt_id: str, stage: str, status: str, text: str = "") -> None:
     with db.connect() as con:
         con.execute("UPDATE analysis_progress SET status=%s, detail=%s, updated_at=now() WHERE attempt_id=%s AND stage=%s",
-                    (status, detail, attempt_id, stage))
+                    (status, text, attempt_id, stage))
         con.commit()
 
 
@@ -41,72 +107,34 @@ def progress(attempt_id: str) -> dict:
         rows = [dict(zip(["stage", "status", "detail"], r)) for r in con.execute(
             "SELECT stage, status, detail FROM analysis_progress WHERE attempt_id=%s ORDER BY ord", (attempt_id,))]
     done = bool(rows) and all(r["status"] in ("done", "skipped") for r in rows)
-    failed = any(r["status"] == "failed" for r in rows)
-    return {"attempt_id": attempt_id, "stages": rows, "finished": done, "failed": failed,
+    return {"attempt_id": attempt_id, "stages": rows, "finished": done, "failed": any(r["status"] == "failed" for r in rows),
             "running": attempt_id in _running}
 
 
-def _one(sql, *a):
-    with db.connect() as con:
-        return con.execute(sql, a).fetchone()
+def run_strategy(sid: str, client=None) -> None:
+    strategy_run.run(UPCOMING, students=[sid], client=client)
 
 
 def _run(attempt_id: str) -> None:
+    """Local runner: the same stages in order, in a thread (the cloud uses Step Functions instead)."""
     sid, test = _one("SELECT student_id, test_id FROM attempt WHERE attempt_id=%s", attempt_id)
-    ids = [attempt_id]
+    stage = STAGES[0]
     try:
-        stage = "s1_facts"; _set(attempt_id, stage, "running")
-        n = s1_facts.run_bundle(test, ids)
-        ans = _one("SELECT count(*) FILTER (WHERE status<>'skipped'), count(*) FROM question_fact WHERE attempt_id=%s", attempt_id)
-        _set(attempt_id, stage, "done", f"{n} question facts; {ans[0]} of {ans[1]} answered")
-
-        n_cls = _one("SELECT count(*) FROM class_stat WHERE test_id=%s", test)[0]
-        _set(attempt_id, "s2_class_stats", "done", f"class baseline for {n_cls} questions (seeded from 200 simulated students)")
-
-        stage = "s3_triage"; _set(attempt_id, stage, "running")
-        s3_triage.run_bundle(test, ids)
-        sel, lab = _one("SELECT count(*) FILTER (WHERE selected), count(*) FILTER (WHERE cardinality(labels)>0) FROM triage WHERE attempt_id=%s", attempt_id)
-        _set(attempt_id, stage, "done", f"{sel} questions picked for AI ({lab} had a label; a photo is also needed)")
-
-        stage = "s4_ruling"; _set(attempt_id, stage, "running")
-        s4_ruling.run_bundle(test, ids)
-        got = _one("SELECT count(*) FROM ai_ruling WHERE attempt_id=%s", attempt_id)[0]
-        _set(attempt_id, stage, "done" if got or not sel else "skipped",
-             f"{got} of {sel} rulings stored" + ("" if got or not sel else " (no AI reply available for these photos in this mode; cards use facts only)"))
-
-        n_t = _one("SELECT count(*) FROM approach_timing WHERE test_id=%s", test)[0]
-        _set(attempt_id, "s5_approach", "done", f"{n_t} approach timings (baseline)")
-
-        stage = "s6_cards"; _set(attempt_id, stage, "running")
-        s6_cards.run_bundle(test, ids)
-        sv = _one("SELECT count(*), coalesce(sum(minutes_saveable),0) FROM question_card WHERE attempt_id=%s", attempt_id)
-        _set(attempt_id, stage, "done", f"{sv[0]} question cards, {float(sv[1]):.1f} min saveable")
-
-        stage = "l2_summary"; _set(attempt_id, stage, "running")
-        layer2_summary.run_bundle(test, ids)
-        _set(attempt_id, stage, "done", "test summary written")
-
-        stage = "l2_insight"; _set(attempt_id, stage, "running")
-        layer2_insight.run_bundle(test, ids)
-        src, tok = _one("SELECT source, prompt_tokens FROM test_insight WHERE attempt_id=%s", attempt_id)
-        _set(attempt_id, stage, "done", f"insight by {src}, prompt {tok} tokens, verified by code")
-
-        stage = "l3_profile"; _set(attempt_id, stage, "running")
-        with db.connect() as con:
-            layer3_profile.apply_test(con, sid, test)
-            con.commit()
-        _set(attempt_id, stage, "done", "profile updated (44 rows)")
-
-        stage = "strategy"; _set(attempt_id, stage, "running")
-        strategy_run.run(UPCOMING, students=[sid])
-        src = _one("SELECT source FROM strategy_plan WHERE student_id=%s AND test_id=%s", sid, UPCOMING)[0]
-        _set(attempt_id, stage, "done", f"plan for {UPCOMING} by {src}")
+        for stage in STAGES:
+            set_status(attempt_id, stage, "running")
+            if stage == "strategy":
+                run_strategy(sid)
+            else:
+                run_stage(stage, test, [attempt_id])
+            d = detail(stage, attempt_id)
+            skipped = stage == "s4_ruling" and "no AI reply" in d
+            set_status(attempt_id, stage, "skipped" if skipped else "done", d)
         with db.connect() as con:
             con.execute("UPDATE attempt SET status='analysed' WHERE attempt_id=%s", (attempt_id,))
             con.commit()
     except Exception as exc:
         traceback.print_exc()
-        _set(attempt_id, stage, "failed", f"{type(exc).__name__}: {exc}"[:300])
+        set_status(attempt_id, stage, "failed", f"{type(exc).__name__}: {exc}"[:300])
     finally:
         _running.discard(attempt_id)
 

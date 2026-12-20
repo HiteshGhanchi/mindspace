@@ -5,9 +5,13 @@ DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 run() { if [ $DRY = 1 ]; then echo "would: $*"; else "$@"; fi; }
 
 # M3 resources first (functions and triggers before the queues and buckets they use)
+SM=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='$PREFIX-pipeline'].stateMachineArn | [0]" --output text 2>/dev/null || true)
+[ -n "$SM" ] && [ "$SM" != "None" ] && { run aws stepfunctions delete-state-machine --state-machine-arn "$SM"; echo "state machine $PREFIX-pipeline"; }
+if aws iam get-role --role-name $PREFIX-sfn-role >/dev/null 2>&1; then
+  run aws iam delete-role-policy --role-name $PREFIX-sfn-role --policy-name invoke-stage; run aws iam delete-role --role-name $PREFIX-sfn-role; echo "role $PREFIX-sfn-role"; fi
 API_ID=$(aws apigatewayv2 get-apis --query "Items[?Name=='$PREFIX-api'].ApiId | [0]" --output text 2>/dev/null || true)
 [ -n "$API_ID" ] && [ "$API_ID" != "None" ] && { run aws apigatewayv2 delete-api --api-id "$API_ID"; echo "api $API_ID"; }
-for fn in $PREFIX-api $PREFIX-event-writer $PREFIX-photo-intake; do
+for fn in $PREFIX-api $PREFIX-stage $PREFIX-event-writer $PREFIX-photo-intake; do
   if aws lambda get-function --function-name $fn >/dev/null 2>&1; then
     for u in $(aws lambda list-event-source-mappings --function-name $fn --query 'EventSourceMappings[].UUID' --output text); do run aws lambda delete-event-source-mapping --uuid $u >/dev/null; done
     run aws lambda delete-function --function-name $fn; echo "function $fn"
