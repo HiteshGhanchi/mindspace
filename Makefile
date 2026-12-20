@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -52,6 +52,9 @@ analyze-show:  ## M5 example: att_8812 Q14 fact, class median, triage labels
 
 ai-show:       ## M6: the Q14 ruling prompt, ruling, token count, cache proof
 	@$(PY) -m mindmap.ai.show
+
+cards-show:    ## M7: S5 timing + the att_8812 Q14 card (8.5 min saveable) + guardrails
+	@$(PY) -m mindmap.analysis.show_cards
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show

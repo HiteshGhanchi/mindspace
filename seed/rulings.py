@@ -119,6 +119,10 @@ def main() -> None:
            "checks": dict(zip(CHECKS, [True, False, False, False, False, False, False, True, False, False, False, False]))}
     write("att_8912", "Q20", "haiku", off, "hand-written from the real off-topic photo")
     write("att_8912", "Q20", "sonnet", {**off, "confidence": 0.36}, "hand-written from the real off-topic photo")
+    # 4) The model reports a concept error on an answer the exam log says is CORRECT -> the guardrail ignores it.
+    ok = synth("att_8813", "Q18", truth["att_8813"]["questions"]["Q18"])
+    write("att_8813", "Q18", "haiku", {**ok, "error_type": "concept", "error_step": 1, "confidence": 0.88},
+          "synthesised: CONTRADICTS the facts on purpose (answer is correct)")
     print(f"fixtures/ruling: {len(list(FX.glob('*.json')))} files (haiku + 3 sonnet retries)")
 
 

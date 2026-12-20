@@ -26,6 +26,9 @@ triage:
   slow_ratio_min: 1.5
   long_skip_sec: 120
 
+cards:
+  min_saveable_sec: 60          # a better method must save at least this to be called inefficient
+
 approach_timing:
   min_correct_solvers: 10
 

@@ -36,6 +36,8 @@ def main() -> None:
         for a in ref["attempts"]:
             cur.execute("INSERT INTO attempt (attempt_id,tenant_id,student_id,test_id) VALUES (%s,%s,%s,%s)",
                         (a["attempt_id"], tenant_id, a["student_id"], a["test_id"]))
+    from seed import load_class_approach
+    load_class_approach.main()
     print(f"loaded: {len(ref['tests'])} tests, {len(ref['questions'])} questions, "
           f"{len(ref['students'])} students, {len(ref['attempts'])} attempts")
 

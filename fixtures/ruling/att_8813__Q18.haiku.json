@@ -2,13 +2,13 @@
  "prompt_type": "ruling",
  "subject": "att_8813:Q18",
  "model": "claude-haiku-5-5",
- "source": "synthesised from simulator ground truth",
+ "source": "synthesised: CONTRADICTS the facts on purpose (answer is correct)",
  "response": {
   "approach_id": "Q18_A2",
   "matches_specified": false,
   "other_description": null,
-  "error_type": "none",
-  "error_step": null,
+  "error_type": "concept",
+  "error_step": 1,
   "checks": {
    "steps_shown": true,
    "problem_restated": false,
@@ -23,6 +23,6 @@
    "checks_answer": false,
    "organised_layout": true
   },
-  "confidence": 0.82
+  "confidence": 0.88
  }
 }
