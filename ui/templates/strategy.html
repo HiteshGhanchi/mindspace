@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Strategy {{ d.test_id }} - {{ d.student }}{% endblock %}
+{% block body %}
+<h1>{{ d.test_id }} strategy for {{ d.student }}</h1>
+<p class="sub">{{ d.persona }} · {{ d.duration }} min test. Switch student:
+  {% for s in ['s_1042','s_2077','s_3110'] %}<a href="/student/{{ s }}/strategy/{{ d.test_id }}">{{ s }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+
+<section class="box" aria-labelledby="plan">
+  <h2 id="plan" style="margin-top:0">Chosen plan ({{ d.chosen.chosen }}, expected {{ d.plan.score }} marks)</h2>
+  <p><strong>Section order:</strong> {{ d.chosen.section_order|join(' → ') }}</p>
+  <div class="bar" role="img" aria-label="Time boxes: {% for b in d.bars %}{{ b.section }} {{ b.min }} minutes{% if not loop.last %}, {% endif %}{% endfor %}">
+    {% for b in d.bars %}<div class="seg{{ loop.index0 }}" style="flex: {{ b.min }}">{{ b.section }} {{ b.min }}</div>{% endfor %}
+  </div>
+  <p class="muted">{{ d.total_min }} of {{ d.duration }} minutes planned. Per-question cap: <strong>{{ d.chosen.per_question_cap_min }} min</strong>.
+    Endgame: {{ 'last 5 minutes kept for review' if d.chosen.endgame == 'review5' else 'no reserved review' }}.</p>
+  <h3>Rules</h3>
+  <ul>{% for r in d.rules %}<li><strong>{{ r.id.replace('_', ' ') }}</strong> <span class="muted">- {{ r.help }}</span></li>{% endfor %}</ul>
+  <h3>Why</h3>
+  <ul>{% for w in d.why %}<li>{{ w }}</li>{% endfor %}</ul>
+  <p class="muted">Written by {{ d.source }}{% if d.source == 'template' %} (fallback: both models failed validation){% endif %}.</p>
+</section>
+
+<h2>The three candidates (code)</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-c" tabindex="0">
+  <table><caption id="cap-c">72 plans scored; top 3 kept</caption>
+    <thead><tr><th scope="col">Plan</th><th scope="col">Order</th><th scope="col">Boxes (min)</th><th scope="col" class="num">Cap</th>
+      <th scope="col">Endgame</th><th scope="col" class="num">Expected marks</th></tr></thead>
+    <tbody>{% for c in d.candidates %}<tr><th scope="row">{{ c.id }}{% if c.id == d.chosen.chosen %} <span class="chip yes">chosen</span>{% endif %}</th>
+      <td>{{ c.order|join(' → ') }}</td><td>{% for s in c.order %}{{ c.box[s] }}{% if not loop.last %} / {% endif %}{% endfor %}</td>
+      <td class="num">{{ c.cap_min }}</td><td>{{ 'review last 5' if c.endgame == 'review5' else 'none' }}</td><td class="num">{{ c.score }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<h2>Code validation of the model's answer</h2>
+<ul class="check">{% for c in d.validation %}<li class="{{ '' if c.ok else 'fail' }}">{{ c.check }}{% if c.detail %} <span class="muted">({{ c.detail }})</span>{% endif %}</li>{% endfor %}</ul>
+
+<h2>The exact prompt <span class="chip {{ 'yes' if d.prompt_tokens <= d.budget else 'no' }}">{{ d.prompt_tokens }} tokens of {{ d.budget }}</span></h2>
+<p class="muted">Written line by line from the profile tables with caps. No events, no photos, no old prompts.</p>
+<pre>{{ d.prompt }}</pre>
+
+{% if d.followed is not none %}
+<h2>Plan vs actual</h2>
+<p><span class="chip {{ 'yes' if d.followed else 'no' }}">{{ 'followed' if d.followed else 'not followed' }}</span> {{ d.followed_detail }}</p>
+{% else %}
+<p class="muted">Plan vs actual is filled in after {{ d.test_id }} is taken (code compares the plan with the attempt).</p>
+{% endif %}
+{% endblock %}

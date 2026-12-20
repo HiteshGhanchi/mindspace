@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Students - Student Mindmap{% endblock %}
+{% block body %}
+<h1>Students</h1>
+<p class="sub">Three simulated students (plus a simulated class of 200 used only for class medians). Pick a student and a page.</p>
+<div class="grid2">
+{% for s in d.students %}
+  <section class="box">
+    <h2 style="margin-top:0">{{ s.name }} <span class="muted">({{ s.student_id }})</span></h2>
+    <p class="muted" style="margin-top:0">{{ s.persona }}</p>
+    <p><strong>Feedback by attempt</strong></p>
+    <ul class="plain">
+      {% for a in s.attempts %}<li><a href="/attempt/{{ a.attempt_id }}">{{ a.test }}</a> <span class="muted">{{ a.attempt_id }}</span></li>{% endfor %}
+    </ul>
+    <p><a href="/student/{{ s.student_id }}/profile">Profile timeline</a>
+    {% for t in s.strategies %} · <a href="/student/{{ s.student_id }}/strategy/{{ t }}">Strategy for {{ t }}</a>{% endfor %}</p>
+  </section>
+{% endfor %}
+</div>
+<p><a href="/system">System view: token ledger, cost, chart, cache</a></p>
+{% endblock %}

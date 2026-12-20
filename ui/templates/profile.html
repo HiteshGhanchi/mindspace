@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Profile - {{ d.student }}{% endblock %}
+{% macro chips(row) %}
+  {% for s in row.series %}<td>{% if s %}<span class="chip {{ s.st }}">{{ s.st }}</span>{% if s.seen %} <span class="muted">{{ s.seen }}x</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}
+{% endmacro %}
+{% block body %}
+<h1>Profile timeline: {{ d.student }}</h1>
+<p class="sub">{{ d.persona }} · {{ d.tests|map(attribute='test_id')|join(' → ') }}. One fixed-size record per student, updated test by test.
+  Switch student: {% for s in ['s_1042','s_2077','s_3110'] %}<a href="/student/{{ s }}/profile">{{ s }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+
+<div class="cards">
+  {% for z in d.sizes %}<div class="card"><div class="n">{{ z.rows }} rows</div><div class="l">after {{ z.test }} · {{ z.bytes }} bytes of JSON</div></div>{% endfor %}
+</div>
+<p class="muted">Size never grows with the number of tests: 30 concepts + 5 skills + 3 sections + 6 traits.</p>
+
+<h2>Behaviour traits</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-tr" tabindex="0">
+  <table><caption id="cap-tr">Status after each test (times seen so far)</caption>
+    <thead><tr><th scope="col">Trait</th>{% for t in d.tests %}<th scope="col">{{ t.test_id }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in d.traits %}<tr><th scope="row">{{ r.name }}</th>{{ chips(r) }}</tr>{% else %}<tr><td colspan="9">No traits detected.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<h2>Skills</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-sk" tabindex="0">
+  <table><caption id="cap-sk">Status after each test</caption>
+    <thead><tr><th scope="col">Skill</th>{% for t in d.tests %}<th scope="col">{{ t.test_id }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in d.skills %}<tr><th scope="row">{{ r.name }}</th>{{ chips(r) }}</tr>{% else %}<tr><td colspan="9">No skill problems.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<h2>Actions given and whether they were followed</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-act" tabindex="0">
+  <table><caption id="cap-act">Each action is judged on the next test that can show it</caption>
+    <thead><tr><th scope="col">Judged at</th><th scope="col">Action</th><th scope="col">Profile row</th><th scope="col">Followed?</th></tr></thead>
+    <tbody>
+    {% for j in d.judged %}<tr><th scope="row">{{ j.test }}</th><td>{{ j.action.replace('_', ' ').replace(':', ' on ') }}</td><td>{{ j.row.replace('_', ' ') }}</td>
+      <td><span class="chip {{ 'yes' if j.followed else 'no' }}">{{ 'yes' if j.followed else 'no' }}</span></td></tr>
+    {% else %}<tr><td colspan="4">Nothing judged yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Concept mastery</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-co" tabindex="0">
+  <table><caption id="cap-co">Concepts that have ever been a problem. Line = blended mastery (0 to 1) across tests; chips = status after each test</caption>
+    <thead><tr><th scope="col">Concept</th><th scope="col">Mastery</th>{% for t in d.tests %}<th scope="col">{{ t.test_id }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in d.concepts %}<tr><th scope="row">{{ r.name }}</th><td>{{ spark(r.points) }}</td>{{ chips(r) }}</tr>{% else %}<tr><td colspan="9">None.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<p class="muted">One question per concept per test, so one slip flags a concept as open. It is resolved only after two clean tests in a row.</p>
+
+<h2>Headlines over time</h2>
+<ul class="plain">{% for h in d.headlines %}<li><strong>{{ h.test }}</strong> {{ h.headline }}</li>{% endfor %}</ul>
+{% endblock %}

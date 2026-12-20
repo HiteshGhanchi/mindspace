@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Feedback {{ d.test }} - {{ d.student }}{% endblock %}
+{% block body %}
+<h1>{{ d.test }} feedback for {{ d.student }}</h1>
+<p class="sub">{{ d.persona }} · attempt {{ d.attempt_id }} · {{ d.kind }}, {{ d.duration }} min</p>
+
+{% set t = d.totals %}
+<div class="cards">
+  <div class="card"><div class="n">{{ t.marks }}<span class="muted">/{{ t.max_marks }}</span></div><div class="l">marks</div></div>
+  <div class="card"><div class="n">{{ t.correct }}<span class="muted">/{{ t.attempted }}</span></div><div class="l">correct of attempted</div></div>
+  <div class="card"><div class="n save">{{ t.saveable_min }} min</div><div class="l">saveable (code, not AI)</div></div>
+  <div class="card"><div class="n">{{ d.behaviour.unused_min }} min</div><div class="l">time left unused</div></div>
+</div>
+
+{% if d.insight %}
+<section class="box" aria-labelledby="ins">
+  <h2 id="ins" style="margin-top:0">What to know</h2>
+  <p class="headline">{{ d.insight.headline }}</p>
+  <ul class="plain">
+    {% for f in d.insight.findings %}
+    <li><span class="chip info">{{ f.type.replace('_', ' ') }}</span> {{ f.text }}
+      {% if f.impact_min %}<span class="save">{{ f.impact_min }} min</span>{% endif %}
+      <span class="muted">· evidence {{ f.evidence|join(', ') }}</span></li>
+    {% endfor %}
+  </ul>
+  <h3>Do next</h3>
+  <ol>
+    {% for a in d.insight.actions %}<li><strong>{{ a.action_id.replace('_', ' ') }}</strong> on {{ a.target.replace('_', ' ') }} <span class="muted">- {{ a.help }}</span></li>{% endfor %}
+  </ol>
+  <p class="muted">Written by {{ d.insight.source }}; every number and reference re-checked by code:
+    <span class="chip {{ 'yes' if d.insight.verified else 'no' }}">{{ 'verified' if d.insight.verified else 'NOT verified' }}</span></p>
+</section>
+{% endif %}
+
+<h2>Sections</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-sec" tabindex="0">
+  <table>
+    <caption id="cap-sec">Accuracy and time per section, against the class</caption>
+    <thead><tr><th scope="col">Section</th><th scope="col" class="num">Correct</th><th scope="col" class="num">Accuracy</th>
+      <th scope="col" class="num">Class</th><th scope="col" class="num">Time (min)</th><th scope="col" class="num">Typical (min)</th>
+      <th scope="col" class="num">Over (min)</th></tr></thead>
+    <tbody>
+    {% for name, s in d.sections.items() %}
+      <tr><th scope="row">{{ name }}</th><td class="num">{{ s.correct }}/{{ s.attempted }}</td><td class="num">{{ s.accuracy_pct }}%</td>
+        <td class="num">{{ s.class_acc_pct }}%</td><td class="num">{{ s.time_min }}</td><td class="num">{{ s.typical_min }}</td>
+        <td class="num">{% if s.over_min >= 1 %}<span class="save">{{ s.over_min }}</span>{% else %}{{ s.over_min }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Time sinks</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-sink" tabindex="0">
+  <table>
+    <caption id="cap-sink">Where the minutes went (saveable minutes are computed by code from class medians)</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">What happened</th><th scope="col" class="num">Your time</th>
+      <th scope="col" class="num">Class median</th><th scope="col" class="num">Saveable</th></tr></thead>
+    <tbody>
+    {% for s in d.time_sinks %}
+      <tr><th scope="row">{{ s.q }}</th><td>{{ s.line.split(': ', 1)[1] }} <span class="muted">({{ s.diagnosis }}{% if s.photo %}, rough work checked{% endif %})</span></td>
+        <td class="num">{{ s.time_s|mins }} min</td><td class="num">{{ s.median_s|mins }} min</td><td class="num save">{{ s.saveable }} min</td></tr>
+    {% else %}<tr><td colspan="5">No time sinks.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Mistakes by concept</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-mis" tabindex="0">
+  <table>
+    <caption id="cap-mis">Wrong answers and what caused them</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Concept</th><th scope="col">Cause</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+    {% for m in d.mistakes %}
+      <tr><th scope="row">{{ m.q }}</th><td>{{ m.concept }}</td><td>{{ m.diagnosis }}</td>
+        <td>{{ m.line.split(': ', 1)[1] }}{% if m.ignored %} <span class="chip info" title="The AI reading of the rough work was ignored: {{ m.ignored }}">AI part ignored</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if d.insight %}
+<details>
+  <summary>The exact prompt behind this insight ({{ d.insight.prompt_tokens }} tokens)</summary>
+  <p class="muted">Summary lines only: no raw events, no photos, no older tests, just the last headline.</p>
+  <pre>{{ d.insight.prompt_text }}</pre>
+  <ul class="check">{% for c in d.insight.checks %}<li class="{{ '' if c.ok else 'fail' }}">{{ c.check }}{% if c.detail %} <span class="muted">({{ c.detail }})</span>{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% endblock %}

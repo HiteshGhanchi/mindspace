@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}System - Student Mindmap{% endblock %}
+{% block body %}
+<h1>System view</h1>
+<p class="sub">Token ledger, cost per test, tokens against tests taken, and cache hits.</p>
+
+<div class="cards">
+  <div class="card"><div class="n">{{ d.model_calls }}</div><div class="l">model calls made</div></div>
+  <div class="card"><div class="n">{{ d.cache_hits }}</div><div class="l">served from cache ({{ d.hit_rate }}% of all lookups)</div></div>
+  {% for k, v in d.counts.items() %}<div class="card"><div class="n">{{ '{:,}'.format(v) }}</div><div class="l">{{ k }}</div></div>{% endfor %}
+</div>
+
+<h2>Tokens vs tests taken (s_1042)</h2>
+{% if d.chart %}<img class="chart" src="/chart.png" alt="Line chart: the naive prompt grows from 21k to 189k tokens over 10 tests; the Mindmap prompt stays between 1.1k and 1.3k.">{% else %}<p class="muted">Run <code>make tokens</code> to draw the chart.</p>{% endif %}
+{% if d.proof %}
+<div class="table-wrapper" role="region" aria-labelledby="cap-p" tabindex="0" style="margin-top:1rem">
+  <table><caption id="cap-p">Naive dump vs Mindmap prompt (tests 1-4 real pipeline, 5-10 simulated)</caption>
+    <thead><tr><th scope="col" class="num">Tests</th><th scope="col" class="num">Naive tokens</th><th scope="col" class="num">Mindmap tokens</th><th scope="col" class="num">Ratio</th><th scope="col">Source</th></tr></thead>
+    <tbody>{% for r in d.proof.series %}<tr><th scope="row" class="num">{{ r.n_tests }}</th><td class="num">{{ '{:,}'.format(r.naive) }}</td><td class="num">{{ '{:,}'.format(r.mindmap) }}</td><td class="num">{{ (r.naive / r.mindmap)|round|int }}x</td><td>{{ r.source }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<p class="muted">Strategy prompt: {{ d.proof.strategy_tokens }} tokens, bounded by the fixed-size profile. Budget {{ d.budget }}.</p>
+{% endif %}
+
+<h2>Token ledger</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-l" tabindex="0">
+  <table><caption id="cap-l">Every AI call, by prompt type and model (recorded mode counts are estimates)</caption>
+    <thead><tr><th scope="col">Prompt</th><th scope="col">Model</th><th scope="col">Mode</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Cache hits</th>
+      <th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cost USD</th></tr></thead>
+    <tbody>{% for r in d.ledger %}<tr><th scope="row">{{ r.type }}</th><td>{{ r.model }}</td><td>{{ r.mode }}</td><td class="num">{{ r.calls }}</td><td class="num">{{ r.hits }}</td>
+      <td class="num">{{ '{:,}'.format(r.input) }}</td><td class="num">{{ '{:,}'.format(r.output) }}</td><td class="num">{{ '%.4f'|format(r.cost|float) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<h2>Cost per test</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-t" tabindex="0">
+  <table><caption id="cap-t">All AI calls attributed to each test</caption>
+    <thead><tr><th scope="col">Test</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Cache hits</th><th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cost USD</th></tr></thead>
+    <tbody>{% for r in d.per_test %}<tr><th scope="row">{{ r.test }}</th><td class="num">{{ r.calls }}</td><td class="num">{{ r.hits }}</td><td class="num">{{ '{:,}'.format(r.input) }}</td><td class="num">{{ '{:,}'.format(r.output) }}</td><td class="num">{{ '%.4f'|format(r.cost|float) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+{% if d.proof %}{% set b = d.proof.budget %}
+<h2>Token budget and cost of a {{ '{:,}'.format(b.students) }}-student test</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-b" tabindex="0">
+  <table><caption id="cap-b">Ledger averages (assumes {{ b.rows[0].calls_per_student }} rulings per student, copied from the three heavy personas)</caption>
+    <thead><tr><th scope="col">Call</th><th scope="col" class="num">Avg input</th><th scope="col" class="num">Avg output</th><th scope="col" class="num">Calls per student</th><th scope="col" class="num">USD per student (batch)</th></tr></thead>
+    <tbody>{% for r in b.rows %}<tr><th scope="row">{{ r.type }}</th><td class="num">{{ r.avg_in }}</td><td class="num">{{ r.avg_out }}</td><td class="num">{{ r.calls_per_student }}</td><td class="num">{{ '%.5f'|format(r.usd_per_student_batch) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<p><strong>About ${{ b.usd_5k_batch }} in batch mode (Case A) or ${{ b.usd_5k_live }} live (Case B)</strong> for {{ '{:,}'.format(b.students) }} students.</p>
+{% endif %}
+
+<h2>Pipeline stages</h2>
+<div class="table-wrapper" role="region" aria-labelledby="cap-s" tabindex="0">
+  <table><caption id="cap-s">What the orchestrator ran (bundles of 100 attempts)</caption>
+    <thead><tr><th scope="col">Test</th><th scope="col">Stage</th><th scope="col" class="num">Bundles</th><th scope="col" class="num">Rows written</th><th scope="col" class="num">Seconds</th></tr></thead>
+    <tbody>{% for s in d.stages %}<tr><th scope="row">{{ s.test }}</th><td>{{ s.stage }}</td><td class="num">{{ s.bundles }}</td><td class="num">{{ s.rows }}</td><td class="num">{{ '%.1f'|format(s.seconds|float) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

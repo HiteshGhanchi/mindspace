@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Student Mindmap{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site"><div class="in">
+  <div><strong>Student Mindmap</strong> <small>read-only view</small></div>
+  <nav aria-label="Pages"><ul>
+    <li><a href="/" {% if nav == 'home' %}aria-current="page"{% endif %}>Students</a></li>
+    <li><a href="/attempt/att_8812" {% if nav == 'attempt' %}aria-current="page"{% endif %}>1 Feedback</a></li>
+    <li><a href="/student/s_1042/profile" {% if nav == 'profile' %}aria-current="page"{% endif %}>2 Profile</a></li>
+    <li><a href="/student/s_1042/strategy/GT4" {% if nav == 'strategy' %}aria-current="page"{% endif %}>3 Strategy</a></li>
+    <li><a href="/system" {% if nav == 'system' %}aria-current="page"{% endif %}>4 System</a></li>
+  </ul></nav>
+</div></header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>
