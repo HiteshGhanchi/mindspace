@@ -16,6 +16,11 @@ def handler(event, context=None):
         _con = db.connect()
 
     def work(t):
-        res = photo_intake.store(_con, t["key"], s3.get_bytes(t["key"], t["bucket"]), {})
+        try:
+            res = photo_intake.store(_con, t["key"], s3.get_bytes(t["key"], t["bucket"]), {})
+            _con.commit()                 # the connection is reused between invocations: commit explicitly
+        except Exception:
+            _con.rollback()
+            raise
         print(json.dumps({"level": "info", "key": t["key"], "status": res["status"], "quality": res["quality"], "reason": res["reason"]}))
     return run_batch(event, work)

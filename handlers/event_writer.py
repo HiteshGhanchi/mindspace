@@ -19,7 +19,13 @@ def _connection():
 
 def handler(event, context=None):
     def work(t):
-        res = event_writer.handle(_connection(), t)
+        con = _connection()
+        try:
+            res = event_writer.handle(con, t)
+            con.commit()
+        except Exception:
+            con.rollback()
+            raise
         print(json.dumps({"level": "info", "key": t["key"], **res}))
     try:
         return run_batch(event, work)
