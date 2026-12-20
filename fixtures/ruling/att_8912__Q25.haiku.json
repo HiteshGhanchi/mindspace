@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8912:Q25",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised from simulator ground truth",
+ "response": {
+  "approach_id": "Q25_OTHER",
+  "matches_specified": false,
+  "other_description": "Method not among the listed approaches",
+  "error_type": "none",
+  "error_step": null,
+  "checks": {
+   "steps_shown": true,
+   "problem_restated": false,
+   "formula_stated": true,
+   "variables_defined": true,
+   "units_tracked": true,
+   "sign_care": true,
+   "algebra_correct": true,
+   "final_answer_boxed": true,
+   "answer_matches_work": true,
+   "diagram_used": false,
+   "checks_answer": false,
+   "organised_layout": true
+  },
+  "confidence": 0.84
+ }
+}

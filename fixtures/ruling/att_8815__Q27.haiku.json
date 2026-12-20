@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8815:Q27",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised from simulator ground truth",
+ "response": {
+  "approach_id": "Q27_A1",
+  "matches_specified": true,
+  "other_description": null,
+  "error_type": "concept",
+  "error_step": 1,
+  "checks": {
+   "steps_shown": true,
+   "problem_restated": false,
+   "formula_stated": true,
+   "variables_defined": false,
+   "units_tracked": false,
+   "sign_care": true,
+   "algebra_correct": false,
+   "final_answer_boxed": true,
+   "answer_matches_work": true,
+   "diagram_used": false,
+   "checks_answer": false,
+   "organised_layout": false
+  },
+  "confidence": 0.82
+ }
+}

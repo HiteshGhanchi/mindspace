@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8912:Q20",
+ "model": "claude-sonnet-5-5",
+ "source": "hand-written from the real off-topic photo",
+ "response": {
+  "approach_id": "Q20_OTHER",
+  "matches_specified": false,
+  "other_description": "Algebraic 'proof' that 2+2=5; unrelated to the quadratic-equations question",
+  "error_type": "off_topic",
+  "error_step": null,
+  "confidence": 0.36,
+  "checks": {
+   "steps_shown": true,
+   "problem_restated": false,
+   "formula_stated": false,
+   "variables_defined": false,
+   "units_tracked": false,
+   "sign_care": false,
+   "algebra_correct": false,
+   "final_answer_boxed": true,
+   "answer_matches_work": false,
+   "diagram_used": false,
+   "checks_answer": false,
+   "organised_layout": false
+  }
+ }
+}

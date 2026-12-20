@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8813:Q17",
+ "model": "claude-sonnet-5-5",
+ "source": "synthesised from simulator ground truth",
+ "response": {
+  "approach_id": "Q17_A1",
+  "matches_specified": true,
+  "other_description": null,
+  "error_type": "sign_error",
+  "error_step": 2,
+  "checks": {
+   "steps_shown": true,
+   "problem_restated": true,
+   "formula_stated": true,
+   "variables_defined": true,
+   "units_tracked": true,
+   "sign_care": false,
+   "algebra_correct": true,
+   "final_answer_boxed": false,
+   "answer_matches_work": true,
+   "diagram_used": false,
+   "checks_answer": false,
+   "organised_layout": false
+  },
+  "confidence": 0.91
+ }
+}

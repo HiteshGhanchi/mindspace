@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8913:Q19",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised from simulator ground truth",
+ "response": {
+  "approach_id": "Q19_A3",
+  "matches_specified": false,
+  "other_description": null,
+  "error_type": "calculation",
+  "error_step": 1,
+  "checks": {
+   "steps_shown": true,
+   "problem_restated": true,
+   "formula_stated": false,
+   "variables_defined": true,
+   "units_tracked": true,
+   "sign_care": true,
+   "algebra_correct": false,
+   "final_answer_boxed": true,
+   "answer_matches_work": true,
+   "diagram_used": true,
+   "checks_answer": false,
+   "organised_layout": false
+  },
+  "confidence": 0.93
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "prompt_type": "ruling",
+ "subject": "att_8913:Q17",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised from simulator ground truth",
+ "response": {
+  "approach_id": "Q17_OTHER",
+  "matches_specified": false,
+  "other_description": "Very little work shown; answer looks guessed",
+  "error_type": "incomplete",
+  "error_step": null,
+  "checks": {
+   "steps_shown": false,
+   "problem_restated": true,
+   "formula_stated": false,
+   "variables_defined": false,
+   "units_tracked": true,
+   "sign_care": true,
+   "algebra_correct": true,
+   "final_answer_boxed": false,
+   "answer_matches_work": true,
+   "diagram_used": false,
+   "checks_answer": false,
+   "organised_layout": true
+  },
+  "confidence": 0.95
+ }
+}

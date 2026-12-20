@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -29,6 +29,7 @@ tables:        ## list tables
 seed:          ## generate seed data (deterministic) and load reference rows into Postgres
 	$(PY) -m seed.generate
 	$(PY) -m seed.photos
+	$(PY) -m seed.rulings
 	$(PY) -m seed.load
 
 ingest-demo:   ## narrated M3 demo: chunks, offline gap, duplicate chunk
@@ -48,6 +49,9 @@ analyze:       ## run S1-S3 (orchestrator) for all taken tests, or TEST=GT1
 
 analyze-show:  ## M5 example: att_8812 Q14 fact, class median, triage labels
 	@$(PY) -m mindmap.analysis.show
+
+ai-show:       ## M6: the Q14 ruling prompt, ruling, token count, cache proof
+	@$(PY) -m mindmap.ai.show
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show
