@@ -221,7 +221,7 @@ def strategy_extra(sid: str, test: str, chosen: dict, mv: dict) -> dict:
         qmap = {c: q for c, q in con.execute("SELECT concept, question_id FROM question WHERE test_id=%s", (test,))}
         last_test = con.execute("SELECT test_id FROM test WHERE status='taken' AND kind='mock' ORDER BY seq DESC LIMIT 1").fetchone()[0]
         lab = {}
-        for c, qid in qmap.items():
+        for c in [w[0] for w in weak if w[0] in qmap]:          # only the concepts shown (was all 30: 60 round trips)
             row = con.execute("SELECT a.label, a.approach_id FROM approach a WHERE a.test_id=%s AND a.is_specified AND a.question_id IN "
                               "(SELECT question_id FROM question WHERE test_id=%s AND concept=%s)", (last_test, last_test, c)).fetchone()
             if row:
