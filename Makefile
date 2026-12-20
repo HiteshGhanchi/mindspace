@@ -1,4 +1,6 @@
-.PHONY: up down reset wait migrate tables seed demo test
+PY ?= .venv/bin/python
+
+.PHONY: seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -24,11 +26,15 @@ migrate:       ## apply db/migrations/*.sql in order (all idempotent)
 tables:        ## list tables
 	@$(PSQL) -c '\dt'
 
-seed:
-	@echo "not implemented yet (M2)"
+seed:          ## generate seed data (deterministic) and load reference rows into Postgres
+	$(PY) -m seed.generate
+	$(PY) -m seed.load
+
+seed-show:     ## print sample questions and one persona's raw events
+	@$(PY) -m seed.show
 
 demo:
 	@echo "not implemented yet (M12)"
 
 test:
-	python -m pytest -q
+	$(PY) -m pytest -q

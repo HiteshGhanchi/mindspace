@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS question (
     answer_key    text NOT NULL,
     concept       text NOT NULL,
     difficulty    smallint NOT NULL CHECK (difficulty BETWEEN 1 AND 5),
+    stem          text NOT NULL DEFAULT '',
     marks_correct smallint NOT NULL DEFAULT 4,
     marks_wrong   smallint NOT NULL DEFAULT -1,
     PRIMARY KEY (test_id, question_id)
@@ -48,3 +49,5 @@ CREATE TABLE IF NOT EXISTS approach (
     PRIMARY KEY (test_id, approach_id),
     FOREIGN KEY (test_id, question_id) REFERENCES question
 );
+
+ALTER TABLE question ADD COLUMN IF NOT EXISTS stem text NOT NULL DEFAULT '';

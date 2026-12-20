@@ -12,6 +12,12 @@ photos:
   blur_laplacian_min: 60.0       # variance below => blurry
   blank_stddev_max: 8.0          # pixel stddev below => blank
 
+stats:
+  # Medians use the LOWER median (statistics.median_low) so they are always an observed integer
+  # second count and 'minutes saveable' is exact. Class stats use the background cohort only.
+  median: lower
+  cohort: background
+
 triage:
   slow_correct_ratio: 1.5        # r >= 1.5 and correct => slow_correct
   # speed buckets by r = time / class median of correct solvers
