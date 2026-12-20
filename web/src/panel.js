@@ -56,7 +56,7 @@ export class Panel {
     } else {
       const s = this.server;
       body.innerHTML = this.err && !s ? `<p class="muted">Server not reachable: ${esc(this.err)}</p>` :
-        `<p>Stored in Postgres: <b>${srv}</b> of <b>${dev}</b> device events ${srv === dev ? '<b class="ok">✓ match</b>' : `<span class="muted">(${dev - srv} waiting for the next chunk)</span>`} · attempt status <b>${s?.status ?? '?'}</b></p>` +
+        `<p class="muted">In the cloud a chunk travels S3, then a queue, then a Lambda, then the database. Expect this tab to trail the device by 20 to 70 seconds after each upload.</p><p>Stored in Postgres: <b>${srv}</b> of <b>${dev}</b> device events ${srv === dev ? '<b class="ok">✓ match</b>' : `<span class="muted">(${dev - srv} waiting for the next chunk)</span>`} · attempt status <b>${s?.status ?? '?'}</b></p>` +
         (s?.chunks.length ? '<p class="muted">chunks received: ' + s.chunks.map((c) => `#${c.chunk_no} (${c.seq_from}–${c.seq_to})`).join(', ') + '</p>' : '') +
         '<table><thead><tr><th>#</th><th>chunk</th><th>type</th><th>question</th><th class="n">mono_ms</th></tr></thead><tbody>' +
         (s?.events ?? []).map((e) => `<tr><td>${e.seq_no}</td><td>${e.chunk_no}</td><td><span class="ev ${COLOR[e.type] || ''}">${e.type}</span></td><td>${e.question_id ?? ''}</td><td class="n">${e.mono_ms}</td></tr>`).join('') + '</tbody></table>';
