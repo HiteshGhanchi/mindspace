@@ -25,8 +25,8 @@ def test_every_table_is_in_schema_doc_and_readme():
 
 def test_every_make_target_mentioned_in_readme_exists():
     makefile = (ROOT / "Makefile").read_text()
-    targets = set(re.findall(r"^([a-z][a-z-]*):", makefile, re.M))
-    for t in set(re.findall(r"`make ([a-z-]+)", README)):
+    targets = set(re.findall(r"^([a-z][a-z0-9-]*):", makefile, re.M))
+    for t in set(re.findall(r"`make ([a-z0-9-]+)", README)):
         assert t in targets, f"README mentions `make {t}` which is not a Makefile target"
 
 

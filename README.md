@@ -5,11 +5,45 @@ across tests** (a fixed-size per-student profile), and **token-efficient prompti
 in any prompt). It ingests device events and photos through queues and idempotent writers, analyses every attempt with code plus
 one AI call per triaged question, writes a verified post-test insight ("Q14: substitution instead of king's property, 8.5 min
 saveable"), updates a structured profile that tracks which problems recur or get resolved, and plans the next test.
-Three AI calls in total, all small, all validated by code; a read-only UI shows every result, every prompt and the token ledger.
+Three AI calls in total, all small, all validated by code. It runs in the cloud (S3, SQS, Lambda, Step Functions, Neon Postgres, Cloudflare Pages) and a web app shows every result, every prompt and the token ledger.
 
 **This repo is a working slice of a larger design.** [The system we want to build](#the-system-we-want-to-build-the-design) summarises the three design documents in `docs/`; [What this demo covers](#what-this-demo-covers-of-that-design) says, area by area, what is built, simplified or not built.
 
-## Run it
+## Try it live
+
+**https://student-mindmap.pages.dev** (needs the demo access code from whoever shared this repo; reviewers never need an API key, every AI call happens server-side).
+
+1. Enter the access code.
+2. **Take a test as a new student** (5 minutes, 6 questions): watch the three-tab telemetry panel (on device, uploads to S3, what the server stored). Tick the coaching demo to see plan nudges.
+3. Upload photos of your rough work (the sample `photos/real/q14_kings_property.jpg` fits Q3), then "Close upload window and analyse": each pipeline stage turns green with counts.
+4. Read your feedback, then your plan for the next exam.
+5. Or **explore an existing student** (Aarav, Diya, Kabir with Grand Tests 1 to 3 already analysed) and the **How it works** page (token ledger, the exact prompts, tokens-vs-tests chart).
+
+**[demo.md](demo.md)** is the tester's guide: every telemetry event with how to trigger it, a 14-row checklist that covers each feature once, how to check the data in Neon, the live-AI check, and the plan-vs-actual loop.
+Limits per visitor per day: 3 analysis runs. The live AI budget is $0.25 a day; once used, replies come from recorded fixtures and the page says so.
+
+## Deployed stack
+
+| Piece | Service | Notes |
+|---|---|---|
+| Web app (Vite, static) | Cloudflare Pages, project `student-mindmap` | `make web-deploy` (needs `npx -y wrangler@3 login`) |
+| Public API | API Gateway HTTP API (throttled 10 req/s) + Lambda `mindmap-api` (FastAPI via Mangum) | upload links, exam start, read endpoints, analyse and progress |
+| Files | S3: telemetry, photos, batch (private, SSE-S3, CORS for the web origin, 30-day expiry) | pre-signed PUT from the browser |
+| Queues | SQS chunk and photo queues with dead-letter queues (5 receives) | S3 ObjectCreated notifications feed them |
+| Queue workers | Lambdas `mindmap-event-writer` and `mindmap-photo-intake`, SQS triggers with a concurrency cap | idempotent; partial-batch failure reporting |
+| Orchestration | Step Functions Standard `mindmap-pipeline` + Lambda `mindmap-stage` | Map states of 100 per bundle, barriers at S2 and S5 |
+| Database | Neon Postgres (Singapore), pooled connection; Lambdas outside any VPC | Postgres tables replace Redis (cache lock, rate limit, seen-map) |
+| AI | Claude Haiku 5.5, Sonnet 5.5 on retry, key in SSM; recorded fixtures as fallback | budget guard, per-visitor limits, token ledger |
+| Secrets | SSM Parameter Store (SecureString): database URL, Anthropic key, demo code | read at cold start, never in the repo or the browser |
+| Cost guard | AWS Budgets alert at $10 a month; Anthropic spend cap on the key | all services are inside free tiers at demo volume |
+
+Region `ap-south-1`. Everything is created by the AWS CLI scripts in `infra/aws/`, with an account guard that refuses to run in the wrong account:
+`make aws-up` (S3, SQS, SSM, budget), `make aws-m3` (Lambdas, triggers, notifications, API), `make aws-m5` (Step Functions; `SEED=1` also analyses the seeded tests),
+`make web-deploy`. **`make destroy`** removes every AWS resource the project created (`make destroy DRY=1` lists them first); the Neon project and the Pages
+project are removed from their own dashboards. Local and cloud run the same code: `ENV=local` uses Docker stand-ins, `ENV=cloud` uses the real services
+(`.env` vs `.env.cloud`, and the database guard refuses a mix-up).
+
+## Run it locally
 
 Prerequisites: Docker with Compose, Python 3.11+. No API key needed (default `AI_MODE=recorded` replays stored responses).
 
@@ -22,8 +56,9 @@ make test      # pytest
 ```
 
 `make demo NOUI=1` skips the server. `make ui` serves the read-only UI alone at http://127.0.0.1:8000.
-`AI_MODE=live make demo` makes real calls (set `ANTHROPIC_API_KEY`; `batch` uses the Message Batches API). Live and batch have
-only been exercised against stubs in tests, not the real API (no key was available while building).
+The exam web app locally: `make api` and `make web` (`make web-install` once), see [demo.md](demo.md).
+`AI_PROVIDER=claude AI_MODE=live make demo` makes real calls (needs `ANTHROPIC_API_KEY`). Live Claude has been called for real
+(`scripts/ai_check.py`, about $0.006 for a ruling and its retry); `batch` mode has only been exercised against stubs.
 
 Handy single steps: `make ingest-demo` · `make photos-demo` · `make analyze-show` · `make ai-show` · `make cards-show` ·
 `make insight-show` · `make profile-show` · `make strategy-show` · `make tokens` · `make guards`.
@@ -148,11 +183,11 @@ Legend: **Built** = implemented and exercised by `make demo`; **Simplified** = a
 | **AI 3 strategy** | Planner scores orders with fatigue minute, best candidates, 24 h before test, rule library | Planner scores **72 plans** (6 orders x 3 time boxes x 2 caps x 2 endgame rules) with a small documented model, keeps 3; Haiku picks and adjusts +-10%; code validates 11 checks with template fallback; prompt <= 1,500 tokens; plan-vs-actual check unit-tested and dry-run on GT3. **No fatigue-minute model, rusty-chapter blending, P(correct) > 20% rule, two-pass or written-first rules; not scheduled 24 h ahead** | **Simplified** |
 | **Prompt building** | Templates, filter + cap per line, `input_hash`, Redis copy | Done by code line by line with caps; builders drop the lowest-priority lines until the prompt fits 1,500 tokens. Postgres cache only (no Redis hot copy) | **Built** |
 | **Token proof** | ~1k tokens flat regardless of history | Chart of naive vs Mindmap over 10 tests (21k -> 189k vs 1.1-1.3k), ledger, budget, five guards | **Built** |
-| **Orchestration** | Argo Workflows + Indexed Jobs of 100 + barriers | `orchestrator/run.py` + `stages.py` run 9 stages in order, bundles of 100 in a process pool, barriers at S2 and S5, resumable via `stage_run`, failed bundle re-runs alone | **Built** (stand-in) |
-| **Queue workers and autoscaling** | KEDA on SQS depth, caps from Bedrock quota and Postgres | Plain Python loops on ElasticMQ; no autoscaling, no sizing | **Not built** (mapped in `docs/architecture-mapping.md`) |
-| **Bedrock batch and on-demand** | JSONL to S3, batch jobs of ~20k, result reader, quotas, hybrid deadline, cross-region | `AI_MODE=batch` uses the Anthropic Message Batches API (write JSONL, submit, poll, read by `custom_id`); `live` has the Redis token bucket. **No Bedrock code**, dispatcher, result reader or hybrid deadline | **Simplified** |
+| **Orchestration** | Argo Workflows + Indexed Jobs of 100 + barriers | **Step Functions** state machine (`infra/aws/statemachine.py`): Map states of 100 per bundle, S2 and S5 as barrier tasks, tests in order, failures caught and shown on the progress page; the same stages run locally via `orchestrator/run.py` | **Built** (stand-in) |
+| **Queue workers and autoscaling** | KEDA on SQS depth, caps from Bedrock quota and Postgres | SQS-triggered **Lambdas** (event writer, photo intake) with a concurrency cap on each trigger and partial-batch retries; locally plain loops on ElasticMQ. No KEDA, no sizing exercise | **Built** (Lambda stand-in for KEDA) |
+| **Bedrock batch and on-demand** | JSONL to S3, batch jobs of ~20k, result reader, quotas, hybrid deadline, cross-region | `AI_MODE=batch` uses the Anthropic Message Batches API (write JSONL, submit, poll, read by `custom_id`); `live` has the Redis token bucket. `live` calls are gated by a budget guard with a recorded fallback and a Postgres token bucket in the cloud. **No Bedrock code**, dispatcher, result reader or hybrid deadline | **Simplified** |
 | **Operations** | Transactional outbox, PgBouncer, partitioned tables, retention (Parquet, Glacier), DPDP | None | **Not built** |
-| **Read model** | Student app reads stored results only | Read-only FastAPI UI (4 pages + JSON API), GET-only, tested | **Built** |
+| **Read model** | Student app reads stored results only | Web app on Cloudflare Pages reading a GET-only JSON API on Lambda (feedback, profile, plan, how-it-works); the exam, uploads and analyse endpoints are the only writes | **Built** |
 
 ### Where the design documents disagree with each other
 These are worth settling before building the full system; the prototype follows the brief and the AI-blocks doc where they differ.
@@ -306,20 +341,26 @@ One 5,000-student test is about 22k tokens per student, **about $18.56 in batch 
 * **Recorded AI output is synthesised.** With no API key, the replayable "model replies" in `fixtures/` are generated from the
   simulator's ground truth (rulings), from each attempt's own summary (insights) and from the planner's candidates (strategies).
   Each file says so in its `source` field. The pipeline, validation and guardrails are real; the model's judgement is not.
-  Live and batch modes follow the Messages and Message Batches docs but were only tested with stubs.
+  Live Claude has been called for real once on the Q14 photo (see below); batch mode follows the Message Batches docs but was only tested with stubs.
+  A brand-new attempt in recorded mode has no fixtures, so its insight and plan come from the code template and the AI ruling stage reports that.
 * **No `temperature` is sent.** The brief asks for temperature 0, but Claude Sonnet 5.5 rejects the parameter and Haiku 5.5 says to omit it.
   Determinism comes from the cache and the fixtures.
 * **Token counts are estimates in recorded mode** (a deterministic offline estimator); live and batch log real API usage.
-* **One real photo does not match its stem.** The Q14 photo shows substitution on an integral where king's property does not
-  apply; the seeded stem is a king's-property integral. A live model might flag the mismatch. See `photos/README.md`.
+* **Photos and stems.** Aarav's Grand Test 1 Q14 photo shows substitution on a *different* integral than the question's. The seeded story ("8.5 min saveable")
+  works because its ruling is recorded; a live model correctly says `off_topic` (seen once: confidence 0.1). Kabir's homework Q14 has a real king's-property photo that
+  matches its question. See `photos/README.md` and `demo.md`.
+* **Everything on the live site is a prototype of the design**: the access code gates only the endpoints that start AI work; the report pages and read
+  endpoints are public by design (they show seeded data and unguessable attempt ids). Cloud latency: telemetry reaches the database 20 to 70 s after an upload,
+  and a first request after idle takes a few seconds (cold start, database in another region).
+* **Account limits:** the AWS account allows only 10 concurrent Lambdas, so each Map state runs 2 at a time and the workers are capped; a busy demo queues rather than fails.
 * **Class approach labels are simulator truth**, standing in for batch AI rulings on 200 class students' photos.
 * **Profiles and insights exist for the 3 personas only** (the class is used for medians).
 * **The strategy scorer is a small, documented model** (`strategy/scorer.py`). When every section fits its box, plans differ by under a mark
-  and the AI breaks ties on habits. Plan-vs-actual (`strategy/follow.py`) is unit-tested and dry-run on GT3; GT4 is never taken.
+  and the AI breaks ties on habits. Plan-vs-actual (`strategy/follow.py`) is unit-tested and runs for real on the 5-minute coaching demo (sample plan = Aarav's GT4 plan scaled down); GT4 itself is never taken.
 * **Some "followed" judgements are proxies** (for example the sign-care check for `recheck_signs`); `drill_concept` is not observable.
 * **Tokens vs tests**: tests 1-4 are the real pipeline, 5-10 simulate the same persona through the same code in memory.
 * Question stems are real only for Q4, Q11, Q14, Q17 and Q19; the other 25 are placeholders with random answer keys.
-* Time on a question includes time the app was in the background. MinIO's web console is absent from the frozen MinIO image used here.
+* Time on a question includes time the app was in the background. MinIO's web console is absent from the frozen MinIO image used locally.
 
 ## What production adds
 
@@ -334,7 +375,8 @@ a labelled evaluation set to measure ruling accuracy and recalibrate thresholds,
 config/rules.yaml   every threshold          db/migrations/  SQL, one file per table group     seed/       question bank, personas, simulators
 mindmap/common      db, s3, queue, redis     mindmap/ingestion  upload API, device sim, writers  mindmap/analysis  S1-S6
 mindmap/ai          client, limiter, cache, ledger, prompts   mindmap/memory  Layer 2 and 3     mindmap/strategy  planner, scorer, validator
-mindmap/orchestrator  stage runner, bundles   mindmap/api + ui/  read-only UI    scripts/  demo, token chart    docs/  schema, mapping, budget
+mindmap/orchestrator  stage runner, bundles   mindmap/api  JSON API and local pages    scripts/  demo, token chart, cloud checks    docs/  schema, mapping, budget, design
+web/  exam and report app (Vite)   handlers/  Lambda entry points   infra/aws, infra/cloudflare  deploy and destroy scripts   demo.md  tester's guide
 fixtures/  recorded AI replies   photos/  real and placeholder   tests/  mirrors mindmap/
 ```
 

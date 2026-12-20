@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: aws-m3 aws-up destroy api web web-install install ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: aws-m5 aws-m3 aws-up destroy api web web-install install ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -104,6 +104,9 @@ aws-up:        ## create the M1 AWS resources (S3, SQS, SSM, budget) in the mind
 
 aws-m3:        ## deploy the Lambdas, SQS triggers, S3 notifications and API Gateway (after M1)
 	infra/aws/m3.sh
+
+aws-m5:        ## create the Step Functions pipeline (after aws-m3); add SEED=1 to also analyse the seeded tests
+	infra/aws/m5.sh $(if $(SEED),--seed,)
 
 destroy:       ## delete every AWS resource this project created (DRY=1 to list only)
 	infra/aws/destroy.sh $(if $(DRY),--dry-run,)
