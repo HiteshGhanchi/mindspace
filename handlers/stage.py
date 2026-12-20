@@ -20,8 +20,18 @@ from mindmap.orchestrator.bundles import split
 BUNDLE = 100
 
 
+AI_STAGES = {"s4_ruling", "l2_insight", "strategy"}
+
+
 def _client(provider: str):
-    return RecordedClient() if provider == "recorded" else get_client("live")
+    """Only the three AI stages need a client. If the live one cannot be built, analysis still completes from recorded replies / templates."""
+    if provider == "recorded":
+        return RecordedClient()
+    try:
+        return get_client("live")
+    except Exception as exc:                                   # noqa: BLE001
+        print(json.dumps({"level": "error", "message": f"live AI unavailable, using recorded: {type(exc).__name__}: {exc}"[:300]}))
+        return RecordedClient()
 
 
 def _plan(event) -> dict:
@@ -71,7 +81,7 @@ def handler(event, context=None):
     for a in track:
         run.set_status(a, stage, "running")
     t0, ids = time.time(), event.get("attempt_ids") or []
-    client = _client(event.get("provider", "recorded"))
+    client = _client(event.get("provider", "recorded")) if stage in AI_STAGES else None
     if stage == "strategy":
         run.strategy_run.run(event.get("strategy_test") or run.UPCOMING, students=event.get("students"), client=client)
         rows = None

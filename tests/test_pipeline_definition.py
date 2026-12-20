@@ -106,3 +106,19 @@ def test_failed_stage_marks_progress_failed(pg):
     assert p["failed"] and next(s for s in p["stages"] if s["stage"] == "s3_triage")["detail"] == "boom"
     with db.connect() as c:
         c.execute("DELETE FROM analysis_progress WHERE attempt_id=%s", (a,)); c.commit()
+
+
+def test_a_broken_live_client_does_not_fail_non_ai_stages_or_the_ai_stages(monkeypatch, pg):
+    """The reviewer's analysis once died in S1 because the Anthropic SDK failed to import on Lambda. It must not happen again."""
+    from handlers import stage
+    from mindmap.ai.client import RecordedClient
+
+    def boom(*a, **k):
+        raise RuntimeError("No package metadata was found for httpx2")
+    monkeypatch.setattr(stage, "get_client", boom)
+    seen = []
+    monkeypatch.setattr(stage.run, "run_stage", lambda st, test, ids, client=None: seen.append((st, client)) or 1)
+    stage.handler({"stage": "s1_facts", "test_id": "GT1", "attempt_ids": ["att_8812"], "provider": "claude", "track": []})
+    stage.handler({"stage": "s4_ruling", "test_id": "GT1", "attempt_ids": ["att_8812"], "provider": "claude", "track": []})
+    assert seen[0] == ("s1_facts", None)                              # non-AI stages never build a client
+    assert seen[1][0] == "s4_ruling" and isinstance(seen[1][1], RecordedClient)     # AI stage degrades to recorded
