@@ -170,3 +170,15 @@ def test_applying_out_of_order_is_refused(con):
     with pytest.raises(RuntimeError, match="must be applied before"):
         apply_test(con, "s_2077", "HW1")
     con.rollback()
+
+
+def test_rebuilding_a_profile_keeps_a_test_that_is_not_taken_yet(con):
+    """Re-running the analysis of the 5-minute demo test (status 'upcoming') used to delete the whole profile and re-apply nothing."""
+    from mindmap.memory.layer3_profile import rebuild
+    con.execute("UPDATE test SET status='upcoming' WHERE test_id='GT3'")
+    rebuild(con, "s_3110", 4, include_test="GT3")
+    got = [r[0] for r in con.execute("SELECT t.test_id FROM profile_snapshot p JOIN test t USING (test_id) WHERE p.student_id='s_3110' ORDER BY t.seq")]
+    assert got == ["GT1", "GT2", "HW1", "GT3"]
+    assert con.execute("SELECT count(*) FROM concept_state WHERE student_id='s_3110' AND confidence>0").fetchone()[0] > 0
+    con.rollback()
+    con.close()

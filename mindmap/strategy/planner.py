@@ -35,6 +35,8 @@ def default_rules(m: dict, plan: dict) -> list[str]:
 
 
 def candidates(m: dict) -> list[dict]:
+    if not m["sections"]:
+        raise ValueError("the student has no profile yet: nothing to plan from")
     c = rules()["strategy"]
     allp = []
     for order in permutations(m["sections"]):

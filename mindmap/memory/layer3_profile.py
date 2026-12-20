@@ -231,13 +231,13 @@ def snapshot(con, sid: str, test_id: str, seq: int, headline: str | None) -> dic
             "bytes": len(json.dumps(body, separators=(",", ":"))), **body}
 
 
-def rebuild(con, sid: str, through_seq: int | None = None) -> None:
+def rebuild(con, sid: str, through_seq: int | None = None, include_test: str | None = None) -> None:
     """Wipe a student's profile and re-apply taken tests in order (used by --force and by tests)."""
     for t in ("concept_state", "skill_state", "behaviour_trait", "section_profile", "profile_snapshot"):
         con.execute(f"DELETE FROM {t} WHERE student_id=%s", (sid,))
     for (tid,) in con.execute("SELECT t.test_id FROM attempt a JOIN test t USING (test_id) WHERE a.student_id=%s "
-                              "AND t.status='taken' AND (%s::int IS NULL OR t.seq <= %s::int) ORDER BY t.seq",
-                              (sid, through_seq, through_seq)).fetchall():
+                              "AND (t.status='taken' OR t.test_id=%s) AND (%s::int IS NULL OR t.seq <= %s::int) ORDER BY t.seq",
+                              (sid, include_test, through_seq, through_seq)).fetchall():
         apply_test(con, sid, tid)
 
 
@@ -248,7 +248,7 @@ def run_bundle(test_id: str, attempt_ids: list[str]) -> int:
         for sid, in con.execute("SELECT a.student_id FROM attempt a JOIN student s USING (student_id) "
                                 "WHERE a.attempt_id = ANY(%s) AND NOT s.is_background ORDER BY 1", (attempt_ids,)).fetchall():
             if con.execute("SELECT 1 FROM profile_snapshot WHERE student_id=%s AND test_id=%s", (sid, test_id)).fetchone():
-                rebuild(con, sid, seq)               # already applied: rebuild through this test, never double-apply
+                rebuild(con, sid, seq, include_test=test_id)   # already applied: rebuild through this test (even if it is 'upcoming', like the demo test), never double-apply
             else:
                 apply_test(con, sid, test_id)
             n += 1
