@@ -1,6 +1,6 @@
 """Photo intake = queue worker for rough-work photos (production: KEDA-scaled, like the event writer).
 
-Per photo: size/type check -> blur/blank check (OpenCV Laplacian variance) -> perceptual hash
+Per photo: size/type check -> blur/blank check (Laplacian variance, numpy; same result as OpenCV) -> perceptual hash
 (duplicate detection within the attempt) -> one rough_work_ref row.
 
 status:   accepted | duplicate | rejected
@@ -13,14 +13,13 @@ import json
 from io import BytesIO
 from pathlib import Path
 
-import cv2
-import imagehash
 import numpy as np
 from PIL import Image, ImageOps
 
 from mindmap.common import db, queue, s3
 from mindmap.common.logging import get_logger
 from mindmap.common.settings import rules, settings
+from mindmap.ingestion.imgcheck import laplacian_var, phash
 
 log = get_logger("photo_intake")
 MANIFEST = Path(__file__).resolve().parents[2] / "photos" / "manifest.json"
@@ -41,12 +40,12 @@ def assess(data: bytes) -> dict:
         return {"status": "rejected", "reason": f"unsupported_type:{fmt}", "quality": None, "blur_score": None,
                 "phash": None}
     im = ImageOps.exif_transpose(im).convert("L")
-    ph = str(imagehash.phash(im))
+    ph = phash(im)
     scale = r["analysis_max_side"] / max(im.size)
     if scale < 1:
         im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
     arr = np.asarray(im)
-    blur = float(cv2.Laplacian(arr, cv2.CV_64F).var())
+    blur = laplacian_var(arr)
     if float(arr.std()) < r["blank_stddev_max"]:
         quality, reason = "blank", "blank_page"
     elif blur < r["blur_laplacian_min"]:
