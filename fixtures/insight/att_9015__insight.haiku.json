@@ -1,0 +1,55 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_9015:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Q14's method cost 5.1 min and differentiation errors need repair.",
+  "findings": [
+   {
+    "type": "method",
+    "target": "definite_integrals",
+    "evidence": [
+     "S1"
+    ],
+    "impact_min": 5.1,
+    "text": "Q14: substitution instead of king's property, 5.1 min saveable.",
+    "confidence": 0.89
+   },
+   {
+    "type": "concept_gap",
+    "target": "differentiation",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 3.6,
+    "text": "Q11: concept gap at step 2 in differentiation.",
+    "confidence": 0.87
+   },
+   {
+    "type": "strength",
+    "target": "Chemistry",
+    "evidence": [
+     "SEC3"
+    ],
+    "impact_min": 0.0,
+    "text": "Chemistry: 70% correct, ahead of the class.",
+    "confidence": 0.81
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "practice_method",
+    "target": "definite_integrals"
+   },
+   {
+    "action_id": "drill_concept",
+    "target": "differentiation"
+   },
+   {
+    "action_id": "final_review",
+    "target": "GT3"
+   }
+  ]
+ }
+}

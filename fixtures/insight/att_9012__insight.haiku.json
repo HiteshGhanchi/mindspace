@@ -1,0 +1,65 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_9012:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Rotational motion errors need repair and fast guesses lost marks.",
+  "findings": [
+   {
+    "type": "concept_gap",
+    "target": "rotational_motion",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 6.0,
+    "text": "Q4: concept gap at step 1 in rotational motion.",
+    "confidence": 0.86
+   },
+   {
+    "type": "careless",
+    "target": "GT1",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "1 wrong answers were fast (little work shown).",
+    "confidence": 0.86
+   },
+   {
+    "type": "careless",
+    "target": "GT1",
+    "evidence": [
+     "B4"
+    ],
+    "impact_min": 0.0,
+    "text": "1 answers changed from right to wrong.",
+    "confidence": 0.82
+   },
+   {
+    "type": "time_sink",
+    "target": "Q4",
+    "evidence": [
+     "S1"
+    ],
+    "impact_min": 3.4,
+    "text": "Q4: concept gap at step 1 in rotational motion.",
+    "confidence": 0.87
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "no_blind_guess",
+    "target": "GT1"
+   },
+   {
+    "action_id": "keep_first_answer",
+    "target": "GT1"
+   },
+   {
+    "action_id": "drill_concept",
+    "target": "rotational_motion"
+   }
+  ]
+ }
+}

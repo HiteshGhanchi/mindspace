@@ -1,0 +1,65 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8814:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Maths ran 17.1 min over the typical pace and Q14's method cost 7.5 min.",
+  "findings": [
+   {
+    "type": "method",
+    "target": "definite_integrals",
+    "evidence": [
+     "S2"
+    ],
+    "impact_min": 7.5,
+    "text": "Q14: substitution instead of king's property, 7.5 min saveable.",
+    "confidence": 0.89
+   },
+   {
+    "type": "pacing",
+    "target": "Maths",
+    "evidence": [
+     "SEC1"
+    ],
+    "impact_min": 17.1,
+    "text": "Maths: 36.9m used vs 19.8m typical.",
+    "confidence": 0.91
+   },
+   {
+    "type": "concept_gap",
+    "target": "vectors",
+    "evidence": [
+     "M2"
+    ],
+    "impact_min": 8.3,
+    "text": "Q13: concept gap at step 1 in vectors.",
+    "confidence": 0.88
+   },
+   {
+    "type": "careless",
+    "target": "HW1",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "2 wrong answers were fast (little work shown).",
+    "confidence": 0.82
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "practice_method",
+    "target": "definite_integrals"
+   },
+   {
+    "action_id": "recheck_signs",
+    "target": "integration_by_parts"
+   },
+   {
+    "action_id": "timebox",
+    "target": "Maths"
+   }
+  ]
+ }
+}

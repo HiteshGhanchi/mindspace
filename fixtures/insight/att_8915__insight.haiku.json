@@ -1,0 +1,55 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8915:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Fast guesses lost marks and right answers were changed to wrong.",
+  "findings": [
+   {
+    "type": "careless",
+    "target": "GT3",
+    "evidence": [
+     "B2"
+    ],
+    "impact_min": 0.0,
+    "text": "14 wrong answers were fast (little work shown).",
+    "confidence": 0.84
+   },
+   {
+    "type": "careless",
+    "target": "GT3",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "3 answers changed from right to wrong.",
+    "confidence": 0.82
+   },
+   {
+    "type": "careless",
+    "target": "complex_numbers",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 1.4,
+    "text": "Q18: calculation slip at step 1 (complex numbers).",
+    "confidence": 0.79
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "no_blind_guess",
+    "target": "GT3"
+   },
+   {
+    "action_id": "keep_first_answer",
+    "target": "GT3"
+   },
+   {
+    "action_id": "final_review",
+    "target": "GT3"
+   }
+  ]
+ }
+}

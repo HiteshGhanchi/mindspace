@@ -1,0 +1,65 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8813:insight",
+ "model": "claude-sonnet-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Maths ran 20.6 min over the typical pace and Q14's method cost 8.0 min.",
+  "findings": [
+   {
+    "type": "method",
+    "target": "definite_integrals",
+    "evidence": [
+     "S2"
+    ],
+    "impact_min": 8.0,
+    "text": "Q14: substitution instead of king's property, 8.0 min saveable.",
+    "confidence": 0.9
+   },
+   {
+    "type": "pacing",
+    "target": "Maths",
+    "evidence": [
+     "SEC1"
+    ],
+    "impact_min": 20.6,
+    "text": "Maths: 40.1m used vs 19.5m typical.",
+    "confidence": 0.87
+   },
+   {
+    "type": "habit",
+    "target": "GT2",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "Last 10 min: 12 questions, 32s average, 8% correct (earlier: 170s average, 62% correct).",
+    "confidence": 0.85
+   },
+   {
+    "type": "concept_gap",
+    "target": "integration_by_parts",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 0.8,
+    "text": "Q17: sign error at step 2 (integration by parts).",
+    "confidence": 0.84
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "practice_method",
+    "target": "definite_integrals"
+   },
+   {
+    "action_id": "recheck_signs",
+    "target": "integration_by_parts"
+   },
+   {
+    "action_id": "timebox",
+    "target": "Maths"
+   }
+  ]
+ }
+}

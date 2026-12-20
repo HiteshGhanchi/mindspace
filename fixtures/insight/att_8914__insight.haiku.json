@@ -1,0 +1,55 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8914:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Fast guesses lost marks and right answers were changed to wrong.",
+  "findings": [
+   {
+    "type": "careless",
+    "target": "HW1",
+    "evidence": [
+     "B2"
+    ],
+    "impact_min": 0.0,
+    "text": "4 wrong answers were fast (little work shown).",
+    "confidence": 0.86
+   },
+   {
+    "type": "careless",
+    "target": "HW1",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "1 answers changed from right to wrong.",
+    "confidence": 0.83
+   },
+   {
+    "type": "careless",
+    "target": "definite_integrals",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 2.7,
+    "text": "Q14: calculation slip at step 3 (definite integrals).",
+    "confidence": 0.8
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "no_blind_guess",
+    "target": "HW1"
+   },
+   {
+    "action_id": "keep_first_answer",
+    "target": "HW1"
+   },
+   {
+    "action_id": "final_review",
+    "target": "HW1"
+   }
+  ]
+ }
+}

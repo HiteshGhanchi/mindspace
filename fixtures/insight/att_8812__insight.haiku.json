@@ -1,0 +1,65 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8812:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Maths ran 19.4 min over the typical pace and Q14's method cost 8.5 min.",
+  "findings": [
+   {
+    "type": "method",
+    "target": "definite_integrals",
+    "evidence": [
+     "S2"
+    ],
+    "impact_min": 8.5,
+    "text": "Q14: substitution instead of king's property, 8.5 min saveable.",
+    "confidence": 0.87
+   },
+   {
+    "type": "pacing",
+    "target": "Maths",
+    "evidence": [
+     "SEC1"
+    ],
+    "impact_min": 19.4,
+    "text": "Maths: 39.5m used vs 20.1m typical.",
+    "confidence": 0.86
+   },
+   {
+    "type": "habit",
+    "target": "GT1",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "Last 10 min: 12 questions, 24s average, 25% correct (earlier: 171s average, 61% correct).",
+    "confidence": 0.85
+   },
+   {
+    "type": "concept_gap",
+    "target": "magnetism",
+    "evidence": [
+     "M2"
+    ],
+    "impact_min": 2.1,
+    "text": "Q8: concept gap at step 1 in magnetism.",
+    "confidence": 0.85
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "practice_method",
+    "target": "definite_integrals"
+   },
+   {
+    "action_id": "recheck_signs",
+    "target": "integration_by_parts"
+   },
+   {
+    "action_id": "timebox",
+    "target": "Maths"
+   }
+  ]
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "prompt_type": "insight",
+ "subject": "att_8913:insight",
+ "model": "claude-haiku-5-5",
+ "source": "synthesised: template insight built from the attempt's Layer 2 summary",
+ "response": {
+  "headline": "Fast guesses lost marks and right answers were changed to wrong.",
+  "findings": [
+   {
+    "type": "careless",
+    "target": "GT2",
+    "evidence": [
+     "B2"
+    ],
+    "impact_min": 0.0,
+    "text": "10 wrong answers were fast (little work shown).",
+    "confidence": 0.84
+   },
+   {
+    "type": "careless",
+    "target": "GT2",
+    "evidence": [
+     "B3"
+    ],
+    "impact_min": 0.0,
+    "text": "4 answers changed from right to wrong.",
+    "confidence": 0.82
+   },
+   {
+    "type": "careless",
+    "target": "quadratic_equations",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 1.7,
+    "text": "Q20: calculation slip at step 1 (quadratic equations).",
+    "confidence": 0.78
+   },
+   {
+    "type": "strength",
+    "target": "Chemistry",
+    "evidence": [
+     "SEC3"
+    ],
+    "impact_min": 0.0,
+    "text": "Chemistry: 60% correct, ahead of the class.",
+    "confidence": 0.78
+   }
+  ],
+  "actions": [
+   {
+    "action_id": "no_blind_guess",
+    "target": "GT2"
+   },
+   {
+    "action_id": "keep_first_answer",
+    "target": "GT2"
+   },
+   {
+    "action_id": "final_review",
+    "target": "GT2"
+   }
+  ]
+ }
+}

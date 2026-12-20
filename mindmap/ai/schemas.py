@@ -51,3 +51,36 @@ def validate_ruling(raw: dict, allowed_ids: list[str], specified_id: str) -> Rul
     if r.error_type == "none" and r.error_step is not None:
         raise ValueError("error_step must be null when error_type is none")
     return r
+
+
+# ---- AI CALL #2: test insight --------------------------------------------------------------------
+ACTION_IDS = ["practice_method", "timebox", "recheck_signs", "start_strongest", "final_review",
+              "no_blind_guess", "keep_first_answer", "drill_concept"]
+FINDING_TYPES = ["method", "time_sink", "concept_gap", "pacing", "habit", "careless", "strength"]
+
+
+class Finding(BaseModel):
+    type: Literal["method", "time_sink", "concept_gap", "pacing", "habit", "careless", "strength"]
+    target: str
+    evidence: list[str] = Field(min_length=1)       # line ids from the prompt (S1, M2, SEC1, B1 ...)
+    impact_min: float = Field(ge=0)
+    confidence: float = Field(ge=0.0, le=1.0)
+    text: str
+
+
+class Action(BaseModel):
+    action_id: str
+    target: str
+
+    @field_validator("action_id")
+    @classmethod
+    def _allowed(cls, v):
+        if v not in ACTION_IDS:
+            raise ValueError(f"action_id {v!r} not in the allowed list")
+        return v
+
+
+class Insight(BaseModel):
+    headline: str
+    findings: list[Finding] = Field(min_length=1, max_length=5)
+    actions: list[Action] = Field(min_length=1, max_length=3)

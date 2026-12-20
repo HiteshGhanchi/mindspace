@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -55,6 +55,12 @@ ai-show:       ## M6: the Q14 ruling prompt, ruling, token count, cache proof
 
 cards-show:    ## M7: S5 timing + the att_8812 Q14 card (8.5 min saveable) + guardrails
 	@$(PY) -m mindmap.analysis.show_cards
+
+fixtures-insight: ## write recorded insight fixtures from the Layer 2 summaries (after make analyze)
+	$(PY) -m seed.insights
+
+insight-show:  ## M8: section table, time sinks, insight prompt + JSON, verification checks
+	@$(PY) -m mindmap.memory.show
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show
