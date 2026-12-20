@@ -32,7 +32,7 @@
 {"event_id":"ev_att_8913_0032","attempt_id":"att_8913","seq_no":32,"client_ts":"2026-10-04T10:07:44.666Z","mono_ms":25676814,"type":"answer_set","question_id":"Q10","payload":{"answer":"78"}}
 {"event_id":"ev_att_8913_0033","attempt_id":"att_8913","seq_no":33,"client_ts":"2026-10-04T10:08:09.666Z","mono_ms":25701814,"type":"question_left","question_id":"Q10","payload":{}}
 {"event_id":"ev_att_8913_0034","attempt_id":"att_8913","seq_no":34,"client_ts":"2026-10-04T10:08:09.666Z","mono_ms":25701814,"type":"question_entered","question_id":"Q11","payload":{}}
-{"event_id":"ev_att_8913_0035","attempt_id":"att_8913","seq_no":35,"client_ts":"2026-10-04T10:08:38.666Z","mono_ms":25730814,"type":"answer_set","question_id":"Q11","payload":{"answer":"D"}}
+{"event_id":"ev_att_8913_0035","attempt_id":"att_8913","seq_no":35,"client_ts":"2026-10-04T10:08:38.666Z","mono_ms":25730814,"type":"answer_set","question_id":"Q11","payload":{"answer":"A"}}
 {"event_id":"ev_att_8913_0036","attempt_id":"att_8913","seq_no":36,"client_ts":"2026-10-04T10:09:11.666Z","mono_ms":25763814,"type":"question_left","question_id":"Q11","payload":{}}
 {"event_id":"ev_att_8913_0037","attempt_id":"att_8913","seq_no":37,"client_ts":"2026-10-04T10:09:11.666Z","mono_ms":25763814,"type":"question_entered","question_id":"Q12","payload":{}}
 {"event_id":"ev_att_8913_0038","attempt_id":"att_8913","seq_no":38,"client_ts":"2026-10-04T10:09:34.666Z","mono_ms":25786814,"type":"answer_set","question_id":"Q12","payload":{"answer":"33"}}

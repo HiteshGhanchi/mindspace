@@ -9,7 +9,8 @@ photos:
   max_bytes: 8000000
   allowed_types: [image/jpeg, image/png]
   phash_duplicate_distance: 4    # hamming distance <= this => duplicate
-  blur_laplacian_min: 60.0       # variance below => blurry
+  analysis_max_side: 800         # resize before measuring so phone resolution does not matter
+  blur_laplacian_min: 150.0      # variance below => blurry (real photos measure 413-2228 at 800px)
   blank_stddev_max: 8.0          # pixel stddev below => blank
 
 stats:

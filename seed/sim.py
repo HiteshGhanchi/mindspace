@@ -75,7 +75,7 @@ def simulate_attempt(attempt_id: str, test: dict, qs: list[dict], p: dict, rng: 
         weak_pen, weak_time = p["weak"].get(q["concept"], (0.0, 1.0))
         suffix, stuck, abandon, guess = None, False, False, False
 
-        if "time" not in ov and rng.random() < p["guess_prob"] * (0.6 + 0.2 * d):
+        if not ov and rng.random() < p["guess_prob"] * (0.6 + 0.2 * d):
             guess = True
             time = rng.randint(6, 16)
             answer = _random_answer(q, rng)

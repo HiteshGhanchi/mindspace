@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -28,6 +28,7 @@ tables:        ## list tables
 
 seed:          ## generate seed data (deterministic) and load reference rows into Postgres
 	$(PY) -m seed.generate
+	$(PY) -m seed.photos
 	$(PY) -m seed.load
 
 ingest-demo:   ## narrated M3 demo: chunks, offline gap, duplicate chunk
@@ -35,6 +36,12 @@ ingest-demo:   ## narrated M3 demo: chunks, offline gap, duplicate chunk
 
 ingest:        ## ingest every seeded attempt (personas + 200-student class)
 	@$(PY) -m mindmap.ingestion.run all
+
+photos-demo:   ## narrated M4 demo: photo links, intake checks, rough_work_ref rows
+	@$(PY) -m mindmap.ingestion.run photos-demo
+
+photos:        ## upload + intake every photo in photos/manifest.json
+	@$(PY) -m mindmap.ingestion.run photos
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show

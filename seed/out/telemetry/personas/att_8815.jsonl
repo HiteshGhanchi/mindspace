@@ -25,7 +25,7 @@
 {"event_id":"ev_att_8815_0025","attempt_id":"att_8815","seq_no":25,"client_ts":"2026-11-08T10:31:34.059Z","mono_ms":48845581,"type":"answer_set","question_id":"Q18","payload":{"answer":"D"}}
 {"event_id":"ev_att_8815_0026","attempt_id":"att_8815","seq_no":26,"client_ts":"2026-11-08T10:32:19.059Z","mono_ms":48890581,"type":"question_left","question_id":"Q18","payload":{}}
 {"event_id":"ev_att_8815_0027","attempt_id":"att_8815","seq_no":27,"client_ts":"2026-11-08T10:32:19.059Z","mono_ms":48890581,"type":"question_entered","question_id":"Q19","payload":{}}
-{"event_id":"ev_att_8815_0028","attempt_id":"att_8815","seq_no":28,"client_ts":"2026-11-08T10:33:16.059Z","mono_ms":48947581,"type":"answer_set","question_id":"Q19","payload":{"answer":"D"}}
+{"event_id":"ev_att_8815_0028","attempt_id":"att_8815","seq_no":28,"client_ts":"2026-11-08T10:33:16.059Z","mono_ms":48947581,"type":"answer_set","question_id":"Q19","payload":{"answer":"3"}}
 {"event_id":"ev_att_8815_0029","attempt_id":"att_8815","seq_no":29,"client_ts":"2026-11-08T10:33:22.059Z","mono_ms":48953581,"type":"marked_for_review","question_id":"Q19","payload":{}}
 {"event_id":"ev_att_8815_0030","attempt_id":"att_8815","seq_no":30,"client_ts":"2026-11-08T10:33:24.059Z","mono_ms":48955581,"type":"question_left","question_id":"Q19","payload":{}}
 {"event_id":"ev_att_8815_0031","attempt_id":"att_8815","seq_no":31,"client_ts":"2026-11-08T10:33:24.059Z","mono_ms":48955581,"type":"question_entered","question_id":"Q20","payload":{}}

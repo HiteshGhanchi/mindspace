@@ -18,8 +18,8 @@ import sys
 from pathlib import Path
 
 from .catalog import TENANT, TESTS, build_questions
-from .personas import (N_CLASS, PERSONA_ATTEMPTS, PERSONAS, Q14_EXCESS_S, class_params,
-                       persona_params)
+from .personas import (N_CLASS, PERSONA_ATTEMPTS, PERSONAS, PHOTO_OVERRIDES, Q14_EXCESS_S,
+                       class_params, persona_params)
 from .sim import simulate_attempt
 
 OUT = Path(__file__).resolve().parent / "out"
@@ -87,7 +87,7 @@ def build(out: Path = OUT) -> dict:
             tid, aid = t["test_id"], per_test[t["test_id"]]
             qs, start = questions[tid], dt.datetime.fromisoformat(t["start"][:-1])
             rng = random.Random(f"{sid}-{tid}")
-            overrides = {}
+            overrides = dict(PHOTO_OVERRIDES.get(aid, {}))
             if sid == "s_1042":
                 overrides["Q14"] = {"approach": "A2", "time": medians[tid] + Q14_EXCESS_S[tid], "correct": True}
             gap = (400, 1000) if (sid == "s_2077" and tid == "GT1") else None  # 10 min offline demo (spans 2 chunk windows)

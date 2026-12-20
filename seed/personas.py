@@ -78,3 +78,12 @@ def persona_params(student_id: str, test_id: str) -> dict:
             "error_mix": {"concept": 0.7, "calculation": 0.3},
         })
     return p
+
+
+# Forced outcomes so the persona truth matches the real handwritten photos in photos/real/.
+PHOTO_OVERRIDES = {
+    "att_9012": {"Q4": {"approach": "OTHER", "correct": False}},   # Lagrangian page, slow and wrong
+    "att_9013": {"Q11": {"approach": "A1", "correct": True}},      # derivative, quotient + chain rule
+    "att_9015": {"Q19": {"approach": "A2", "correct": True}},      # AP, standard formulae
+    "att_8912": {"Q20": {"approach": "OTHER", "correct": False}},  # off-topic photo (low-confidence case)
+}

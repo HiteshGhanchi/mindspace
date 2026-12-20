@@ -57,3 +57,8 @@ CREATE TABLE IF NOT EXISTS rough_work_ref (
     created_at  timestamptz NOT NULL DEFAULT now(),
     UNIQUE (attempt_id, question_id, slot)
 );
+
+-- M4: intake bookkeeping
+ALTER TABLE rough_work_ref ADD COLUMN IF NOT EXISTS duplicate_of text;   -- photo_id this one repeats
+ALTER TABLE rough_work_ref ADD COLUMN IF NOT EXISTS reason text;         -- why rejected / duplicate
+ALTER TABLE rough_work_ref ADD COLUMN IF NOT EXISTS note text;           -- seed note (real vs placeholder)

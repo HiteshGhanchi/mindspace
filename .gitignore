@@ -20,3 +20,6 @@ fixtures/raw/
 *.sqlite
 *.sqlite3
 .DS_Store
+
+# generated placeholder photos (make seed regenerates them); real photos are committed
+photos/placeholder/

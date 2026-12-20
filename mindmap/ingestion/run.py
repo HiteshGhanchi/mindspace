@@ -3,6 +3,9 @@
   python -m mindmap.ingestion.run demo   # narrated M3 demo (2 attempts, offline gap, duplicate chunk)
   python -m mindmap.ingestion.run all    # ingest every seeded attempt (personas via link API, class direct)
   python -m mindmap.ingestion.run reset  # wipe ingested telemetry (rows, objects, queue state)
+  python -m mindmap.ingestion.run personas  # re-ingest only the 12 persona attempts
+  python -m mindmap.ingestion.run photos-demo  # narrated M4 demo (att_8812 photos)
+  python -m mindmap.ingestion.run photos       # upload + intake every photo in photos/manifest.json
 """
 from __future__ import annotations
 
@@ -17,7 +20,9 @@ from mindmap.common import db, queue, redis, s3
 from mindmap.common.logging import get_logger
 from mindmap.common.settings import settings
 from mindmap.ingestion import event_writer, notifier, upload_api
+from mindmap.ingestion import photo_intake
 from mindmap.ingestion.device import ApiUploader, Device, DirectUploader
+from mindmap.ingestion.photo_upload import PHOTOS, upload_photos
 
 get_logger("ingestion")  # configures logging (quiet HTTP clients)
 OUT = Path(__file__).resolve().parents[2] / "seed" / "out"
@@ -176,5 +181,97 @@ def ingest_all() -> None:
     server.should_exit = True
 
 
+def reset_photos(attempt_ids: list[str] | None = None) -> None:
+    with db.connect() as con:
+        meta = attempt_meta(con)
+        ids = attempt_ids or list(meta)
+        con.execute("DELETE FROM rough_work_ref WHERE attempt_id = ANY(%s)", (ids,))
+        con.commit()
+    r = redis.client()
+    for a in ids:
+        t, ts = meta[a]
+        prefix = f"t{t}/{ts}/{a}/"
+        s3.delete_prefix(prefix, bucket=settings().s3_bucket_photos)
+        stale = [k for k in r.hkeys(notifier.SEEN_PHOTOS) if k.startswith(prefix)]
+        if stale:
+            r.hdel(notifier.SEEN_PHOTOS, *stale)
+    for q in (settings().sqs_photo_queue, "photo-dlq"):
+        queue.purge(q)
+
+
+def manifest_for(attempts: list[str] | None = None) -> dict[str, list]:
+    by = defaultdict(list)
+    for e in json.loads((PHOTOS / "manifest.json").read_text()):
+        if attempts is None or e["attempt_id"] in attempts:
+            by[e["attempt_id"]].append((e["question_id"], e["slot"], PHOTOS / e["file"]))
+    return by
+
+
+def photo_pump() -> dict:
+    n = notifier.poll("photos")
+    stats = photo_intake.drain()
+    stats["notified"] = n
+    return stats
+
+
+def photos_demo() -> None:
+    a = "att_8812"
+    print("== M4 photo upload + intake demo ==")
+    reset_photos([a])
+    server = upload_api.start_in_thread()
+    files = manifest_for([a])[a]
+    per_q = defaultdict(int)
+    for q, _, _ in files:
+        per_q[q] += 1
+    print(f"1. student finishes {a} and selects rough work for {len(per_q)} questions ({len(files)} photos, "
+          f"max 4 per question). ONE call returns all {len(files)} pre-signed links, then each file is PUT to MinIO.")
+    upload_photos(a, files)
+    print(f"   photos bucket now holds {len(s3.list_objects('', bucket=settings().s3_bucket_photos))} objects")
+    stats = photo_pump()
+    print(f"\n2. notifier enqueued {stats['notified']} messages -> photo-queue -> photo intake: "
+          f"accepted={stats['accepted']} duplicate={stats['duplicate']} rejected={stats['rejected']} failed={stats['failed']}")
+    with db.connect() as con:
+        print("\n3. rough_work_ref rows for the interesting questions:")
+        print("   photo_id               status     quality  blur   phash             real  reason / duplicate_of")
+        rows = con.execute(
+            "SELECT photo_id, status, coalesce(quality,'-'), coalesce(blur_score,0), coalesce(phash,'-'), is_real, "
+            "coalesce(reason,'') || coalesce(' of ' || duplicate_of,'') FROM rough_work_ref "
+            "WHERE attempt_id=%s AND (is_real OR status<>'accepted' OR question_id IN ('Q17')) ORDER BY question_id, slot", (a,))
+        for r in rows:
+            print(f"   {r[0]:<22} {r[1]:<10} {r[2]:<8} {r[3]:>6.0f} {r[4]:<17} {str(r[5]):<5} {r[6]}")
+        print("\n4. summary for the attempt:")
+        for r in con.execute("SELECT status, coalesce(quality,'-'), count(*) FROM rough_work_ref WHERE attempt_id=%s "
+                             "GROUP BY 1,2 ORDER BY 1,2", (a,)):
+            print("   ", r)
+    server.should_exit = True
+
+
+def ingest_photos_all() -> None:
+    reset_photos()
+    server = upload_api.start_in_thread()
+    by = manifest_for()
+    n = sum(upload_photos(a, files) for a, files in by.items())
+    print(f"uploaded {n} photos for {len(by)} attempts;", photo_pump())
+    with db.connect() as con:
+        for r in con.execute("SELECT status, coalesce(quality,'-'), is_real, count(*) FROM rough_work_ref GROUP BY 1,2,3 ORDER BY 1,2,3"):
+            print("   ", r)
+    server.should_exit = True
+
+
+def ingest_personas() -> None:
+    ids = [a for a in attempt_meta_all() if (OUT / "telemetry" / "personas" / f"{a}.jsonl").exists()]
+    reset(ids)
+    server = upload_api.start_in_thread()
+    ingest(ids, ApiUploader())
+    print("writer:", pump())
+    server.should_exit = True
+
+
+def attempt_meta_all() -> list[str]:
+    with db.connect() as con:
+        return list(attempt_meta(con))
+
+
 if __name__ == "__main__":
-    {"demo": demo, "all": ingest_all, "reset": reset}[sys.argv[1] if len(sys.argv) > 1 else "demo"]()
+    {"demo": demo, "all": ingest_all, "reset": reset, "personas": ingest_personas,
+     "photos-demo": photos_demo, "photos": ingest_photos_all}[sys.argv[1] if len(sys.argv) > 1 else "demo"]()

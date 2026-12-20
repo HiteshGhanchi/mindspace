@@ -36,7 +36,7 @@
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 695,
+    "time_s": 686,
     "visits": 1
    },
    "Q15": {
@@ -122,7 +122,7 @@
    },
    "Q4": {
     "approach_id": "Q4_A1",
-    "answer": "D",
+    "answer": "5",
     "correct": false,
     "error_type": "calculation",
     "error_step": 2,
@@ -281,7 +281,7 @@
   "questions": {
    "Q11": {
     "approach_id": "Q11_A2",
-    "answer": "D",
+    "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
@@ -716,7 +716,7 @@
    },
    "Q19": {
     "approach_id": "Q19_A1",
-    "answer": "D",
+    "answer": "3",
     "correct": true,
     "error_type": "none",
     "error_step": null,
@@ -938,74 +938,65 @@
    },
    "Q4": {
     "approach_id": "Q4_A2",
-    "answer": "D",
+    "answer": "12",
     "correct": false,
-    "error_type": "careless",
+    "error_type": "calculation",
     "error_step": 1,
     "time_s": 84,
     "visits": 1
    },
    "Q5": {
-    "approach_id": "Q5_A1",
+    "approach_id": null,
     "answer": "C",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 71,
+    "time_s": 12,
     "visits": 1
    },
    "Q6": {
     "approach_id": "Q6_A2",
-    "answer": "C",
-    "correct": false,
-    "error_type": "careless",
-    "error_step": 2,
-    "time_s": 39,
+    "answer": "D",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 41,
     "visits": 1
    },
    "Q7": {
-    "approach_id": "Q7_A1",
-    "answer": "41",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 30,
+    "approach_id": "Q7_A2",
+    "answer": "39",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 3,
+    "time_s": 37,
     "visits": 1
    },
    "Q8": {
-    "approach_id": null,
-    "answer": "D",
-    "correct": false,
-    "error_type": "guess",
+    "approach_id": "Q8_A2",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
     "error_step": null,
-    "time_s": 14,
+    "time_s": 90,
     "visits": 1
    },
    "Q9": {
-    "approach_id": "Q9_A1",
-    "answer": "B",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 55,
-    "visits": 1
-   },
-   "Q10": {
-    "approach_id": "Q10_A2",
-    "answer": "B",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 46,
+    "approach_id": "Q9_A3",
+    "answer": "D",
+    "correct": false,
+    "error_type": "careless",
+    "error_step": 3,
+    "time_s": 63,
     "visits": 1
    },
    "Q11": {
-    "approach_id": null,
+    "approach_id": "Q11_A2",
     "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 14,
+    "time_s": 89,
     "visits": 1
    },
    "Q12": {
@@ -1072,103 +1063,103 @@
     "visits": 1
    },
    "Q20": {
-    "approach_id": "Q20_A1",
-    "answer": "A",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 51,
+    "approach_id": "Q20_OTHER",
+    "answer": "C",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 1,
+    "time_s": 132,
     "visits": 1
    },
    "Q21": {
-    "approach_id": "Q21_A2",
+    "approach_id": "Q21_A3",
     "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 53,
+    "time_s": 60,
     "visits": 1
    },
    "Q22": {
     "approach_id": null,
-    "answer": "45",
+    "answer": "66",
     "correct": false,
     "error_type": "guess",
     "error_step": null,
-    "time_s": 15,
+    "time_s": 13,
     "visits": 1
    },
    "Q23": {
-    "approach_id": null,
-    "answer": "D",
+    "approach_id": "Q23_A1",
+    "answer": "C",
     "correct": false,
-    "error_type": "guess",
-    "error_step": null,
-    "time_s": 15,
+    "error_type": "careless",
+    "error_step": 1,
+    "time_s": 24,
     "visits": 1
    },
    "Q24": {
-    "approach_id": "Q24_A2",
-    "answer": "58",
-    "correct": false,
-    "error_type": "calculation",
-    "error_step": 2,
-    "time_s": 56,
-    "visits": 1
-   },
-   "Q25": {
-    "approach_id": "Q25_A3",
-    "answer": "B",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 36,
-    "visits": 1
-   },
-   "Q26": {
-    "approach_id": "Q26_A3",
-    "answer": "23",
-    "correct": false,
-    "error_type": "second_guessing",
-    "error_step": null,
-    "time_s": 54,
-    "visits": 1
-   },
-   "Q27": {
-    "approach_id": "Q27_A1",
-    "answer": "47",
+    "approach_id": "Q24_A1",
+    "answer": "54",
     "correct": false,
     "error_type": "careless",
     "error_step": 3,
-    "time_s": 37,
+    "time_s": 50,
     "visits": 1
    },
-   "Q28": {
-    "approach_id": null,
-    "answer": "B",
-    "correct": false,
-    "error_type": "guess",
-    "error_step": null,
-    "time_s": 12,
-    "visits": 1
-   },
-   "Q29": {
-    "approach_id": "Q29_A2",
+   "Q25": {
+    "approach_id": "Q25_OTHER",
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 44,
+    "time_s": 29,
     "visits": 1
    },
-   "Q30": {
+   "Q27": {
     "approach_id": null,
-    "answer": "A",
+    "answer": "57",
     "correct": false,
     "error_type": "guess",
     "error_step": null,
-    "time_s": 16,
+    "time_s": 13,
     "visits": 1
+   },
+   "Q28": {
+    "approach_id": "Q28_A1",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 39,
+    "visits": 1
+   },
+   "Q29": {
+    "approach_id": "Q29_A1",
+    "answer": "D",
+    "correct": false,
+    "error_type": "second_guessing",
+    "error_step": null,
+    "time_s": 32,
+    "visits": 1
+   },
+   "Q30": {
+    "approach_id": "Q30_A1",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 22,
+    "visits": 1
+   },
+   "Q10": {
+    "approach_id": "Q10_A1",
+    "answer": "C",
+    "correct": false,
+    "error_type": "careless",
+    "error_step": 3,
+    "time_s": 39,
+    "visits": 2
    }
   }
  },
@@ -1259,7 +1250,7 @@
    },
    "Q11": {
     "approach_id": "Q11_A2",
-    "answer": "D",
+    "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
@@ -1694,7 +1685,7 @@
    },
    "Q19": {
     "approach_id": "Q19_OTHER",
-    "answer": "B",
+    "answer": "2",
     "correct": false,
     "error_type": "second_guessing",
     "error_step": null,
@@ -1824,85 +1815,121 @@
     "time_s": 100,
     "visits": 1
    },
+   "Q4": {
+    "approach_id": "Q4_OTHER",
+    "answer": "5",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 1,
+    "time_s": 361,
+    "visits": 1
+   },
+   "Q5": {
+    "approach_id": "Q5_OTHER",
+    "answer": "A",
+    "correct": false,
+    "error_type": "second_guessing",
+    "error_step": null,
+    "time_s": 94,
+    "visits": 1
+   },
    "Q6": {
     "approach_id": "Q6_A1",
     "answer": "C",
     "correct": false,
-    "error_type": "calculation",
+    "error_type": "concept",
     "error_step": 3,
-    "time_s": 34,
+    "time_s": 60,
     "visits": 1
    },
    "Q7": {
-    "approach_id": "Q7_A2",
-    "answer": "41",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 55,
-    "visits": 1
-   },
-   "Q8": {
-    "approach_id": "Q8_A2",
-    "answer": "B",
-    "correct": false,
-    "error_type": "calculation",
-    "error_step": 3,
-    "time_s": 186,
-    "visits": 1
-   },
-   "Q11": {
-    "approach_id": "Q11_A2",
-    "answer": "A",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 93,
-    "visits": 1
-   },
-   "Q12": {
-    "approach_id": "Q12_A2",
-    "answer": "B",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 141,
-    "visits": 1
-   },
-   "Q14": {
-    "approach_id": "Q14_A1",
-    "answer": "C",
+    "approach_id": "Q7_OTHER",
+    "answer": "38",
     "correct": false,
     "error_type": "concept",
     "error_step": 1,
-    "time_s": 214,
+    "time_s": 68,
+    "visits": 1
+   },
+   "Q8": {
+    "approach_id": "Q8_A1",
+    "answer": "B",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 1,
+    "time_s": 60,
+    "visits": 1
+   },
+   "Q9": {
+    "approach_id": "Q9_A1",
+    "answer": "C",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 2,
+    "time_s": 90,
+    "visits": 1
+   },
+   "Q10": {
+    "approach_id": "Q10_A2",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 86,
+    "visits": 1
+   },
+   "Q11": {
+    "approach_id": "Q11_A1",
+    "answer": "C",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 2,
+    "time_s": 75,
+    "visits": 1
+   },
+   "Q12": {
+    "approach_id": "Q12_A1",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 73,
+    "visits": 1
+   },
+   "Q13": {
+    "approach_id": "Q13_A3",
+    "answer": "13",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 2,
+    "time_s": 235,
+    "visits": 1
+   },
+   "Q14": {
+    "approach_id": "Q14_A2",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 269,
     "visits": 1
    },
    "Q15": {
-    "approach_id": "Q15_A2",
+    "approach_id": "Q15_A1",
     "answer": "C",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 130,
+    "time_s": 105,
     "visits": 1
    },
    "Q16": {
     "approach_id": "Q16_A2",
-    "answer": "B",
-    "correct": false,
-    "error_type": "calculation",
-    "error_step": 3,
-    "time_s": 82,
-    "visits": 1
-   },
-   "Q17": {
-    "approach_id": "Q17_A1",
-    "answer": "A",
+    "answer": "C",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 104,
+    "time_s": 59,
     "visits": 1
    },
    "Q18": {
@@ -1910,44 +1937,44 @@
     "answer": "D",
     "correct": false,
     "error_type": "concept",
-    "error_step": 1,
-    "time_s": 123,
+    "error_step": 2,
+    "time_s": 96,
     "visits": 1
    },
    "Q19": {
-    "approach_id": "Q19_OTHER",
-    "answer": "5",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 83,
+    "approach_id": "Q19_A2",
+    "answer": "7",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 1,
+    "time_s": 61,
     "visits": 1
    },
    "Q20": {
-    "approach_id": null,
-    "answer": "C",
-    "correct": false,
-    "error_type": "guess",
+    "approach_id": "Q20_A1",
+    "answer": "A",
+    "correct": true,
+    "error_type": "none",
     "error_step": null,
-    "time_s": 16,
+    "time_s": 112,
     "visits": 1
    },
    "Q21": {
     "approach_id": "Q21_A1",
-    "answer": "C",
+    "answer": "D",
     "correct": false,
-    "error_type": "concept",
-    "error_step": 3,
-    "time_s": 68,
+    "error_type": "calculation",
+    "error_step": 2,
+    "time_s": 81,
     "visits": 1
    },
    "Q22": {
-    "approach_id": "Q22_OTHER",
-    "answer": "35",
+    "approach_id": "Q22_A1",
+    "answer": "38",
     "correct": false,
     "error_type": "concept",
-    "error_step": 3,
-    "time_s": 97,
+    "error_step": 2,
+    "time_s": 77,
     "visits": 1
    },
    "Q23": {
@@ -1956,97 +1983,70 @@
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 65,
+    "time_s": 54,
     "visits": 1
    },
    "Q24": {
-    "approach_id": "Q24_A2",
-    "answer": "53",
+    "approach_id": "Q24_A1",
+    "answer": "66",
     "correct": false,
     "error_type": "concept",
-    "error_step": 3,
-    "time_s": 108,
+    "error_step": 2,
+    "time_s": 109,
     "visits": 1
    },
    "Q25": {
-    "approach_id": "Q25_A3",
-    "answer": "A",
-    "correct": false,
-    "error_type": "second_guessing",
+    "approach_id": "Q25_A2",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
     "error_step": null,
-    "time_s": 68,
+    "time_s": 73,
     "visits": 1
    },
    "Q26": {
-    "approach_id": "Q26_A3",
+    "approach_id": "Q26_A2",
     "answer": "22",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 55,
-    "visits": 1
-   },
-   "Q27": {
-    "approach_id": "Q27_A2",
-    "answer": "37",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 89,
-    "visits": 1
-   },
-   "Q28": {
-    "approach_id": "Q28_A1",
-    "answer": "C",
     "correct": true,
     "error_type": "none",
     "error_step": null,
     "time_s": 45,
     "visits": 1
    },
+   "Q27": {
+    "approach_id": "Q27_A1",
+    "answer": "37",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 80,
+    "visits": 1
+   },
    "Q29": {
-    "approach_id": "Q29_A2",
-    "answer": "D",
-    "correct": false,
-    "error_type": "calculation",
-    "error_step": 2,
-    "time_s": 100,
-    "visits": 1
-   },
-   "Q30": {
-    "approach_id": "Q30_A2",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 67,
-    "visits": 1
-   },
-   "Q5": {
-    "approach_id": "Q5_OTHER",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 88,
-    "visits": 2
-   },
-   "Q9": {
-    "approach_id": "Q9_A2",
+    "approach_id": "Q29_A1",
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 115,
-    "visits": 2
+    "time_s": 88,
+    "visits": 1
    },
-   "Q13": {
-    "approach_id": "Q13_A1",
-    "answer": "4",
+   "Q30": {
+    "approach_id": "Q30_OTHER",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 72,
+    "visits": 1
+   },
+   "Q3": {
+    "approach_id": "Q3_OTHER",
+    "answer": "D",
     "correct": false,
     "error_type": "concept",
-    "error_step": 1,
-    "time_s": 131,
+    "error_step": 3,
+    "time_s": 87,
     "visits": 2
    }
   }
@@ -2127,6 +2127,24 @@
     "time_s": 71,
     "visits": 1
    },
+   "Q11": {
+    "approach_id": "Q11_A1",
+    "answer": "A",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 90,
+    "visits": 1
+   },
+   "Q12": {
+    "approach_id": "Q12_A1",
+    "answer": "31",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 110,
+    "visits": 1
+   },
    "Q13": {
     "approach_id": "Q13_A1",
     "answer": "D",
@@ -2138,119 +2156,110 @@
    },
    "Q14": {
     "approach_id": "Q14_A2",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 279,
+    "answer": "A",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 3,
+    "time_s": 336,
     "visits": 1
    },
    "Q15": {
-    "approach_id": "Q15_A1",
-    "answer": "C",
-    "correct": false,
-    "error_type": "calculation",
-    "error_step": 3,
-    "time_s": 42,
+    "approach_id": "Q15_A2",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 74,
     "visits": 1
    },
    "Q16": {
-    "approach_id": "Q16_A1",
-    "answer": "C",
-    "correct": false,
-    "error_type": "concept",
-    "error_step": 2,
-    "time_s": 111,
+    "approach_id": null,
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 7,
     "visits": 1
    },
    "Q17": {
-    "approach_id": "Q17_A1",
-    "answer": "A",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 82,
-    "visits": 1
-   },
-   "Q18": {
-    "approach_id": "Q18_A2",
+    "approach_id": "Q17_A3",
     "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 63,
-    "visits": 1
-   },
-   "Q20": {
-    "approach_id": "Q20_A1",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 116,
-    "visits": 1
-   },
-   "Q21": {
-    "approach_id": "Q21_A3",
-    "answer": "B",
     "correct": false,
     "error_type": "concept",
     "error_step": 3,
-    "time_s": 124,
+    "time_s": 137,
+    "visits": 1
+   },
+   "Q18": {
+    "approach_id": "Q18_OTHER",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 46,
+    "visits": 1
+   },
+   "Q19": {
+    "approach_id": "Q19_A1",
+    "answer": "B",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 3,
+    "time_s": 110,
     "visits": 1
    },
    "Q22": {
-    "approach_id": null,
-    "answer": "15",
+    "approach_id": "Q22_A1",
+    "answer": "58",
     "correct": false,
-    "error_type": "guess",
-    "error_step": null,
-    "time_s": 12,
+    "error_type": "concept",
+    "error_step": 1,
+    "time_s": 71,
     "visits": 1
    },
    "Q23": {
-    "approach_id": "Q23_A1",
-    "answer": "12",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 62,
+    "approach_id": "Q23_A3",
+    "answer": "9",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 1,
+    "time_s": 83,
     "visits": 1
    },
    "Q24": {
-    "approach_id": "Q24_A3",
+    "approach_id": "Q24_A1",
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 154,
+    "time_s": 76,
     "visits": 1
    },
    "Q25": {
-    "approach_id": "Q25_A2",
-    "answer": "11",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 89,
+    "approach_id": "Q25_A1",
+    "answer": "12",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 1,
+    "time_s": 72,
     "visits": 1
    },
-   "Q26": {
-    "approach_id": "Q26_A2",
+   "Q27": {
+    "approach_id": "Q27_A1",
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 124,
+    "time_s": 40,
     "visits": 1
    },
    "Q28": {
-    "approach_id": "Q28_A1",
+    "approach_id": "Q28_A3",
     "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 31,
+    "time_s": 57,
     "visits": 1
    },
    "Q29": {
@@ -2259,34 +2268,25 @@
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 36,
+    "time_s": 54,
     "visits": 1
    },
    "Q30": {
-    "approach_id": "Q30_A1",
+    "approach_id": "Q30_A2",
     "answer": "A",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 24,
+    "time_s": 60,
     "visits": 1
    },
-   "Q10": {
-    "approach_id": "Q10_A2",
-    "answer": "78",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 110,
-    "visits": 2
-   },
-   "Q11": {
+   "Q9": {
     "approach_id": null,
-    "answer": "D",
-    "correct": true,
-    "error_type": "none",
+    "answer": "49",
+    "correct": false,
+    "error_type": "guess",
     "error_step": null,
-    "time_s": 19,
+    "time_s": 18,
     "visits": 2
    }
   }
@@ -2528,83 +2528,92 @@
    },
    "Q19": {
     "approach_id": "Q19_A2",
-    "answer": "D",
+    "answer": "3",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 102,
+    "time_s": 79,
     "visits": 1
    },
    "Q20": {
-    "approach_id": "Q20_A2",
-    "answer": "A",
+    "approach_id": "Q20_A1",
+    "answer": "B",
     "correct": false,
     "error_type": "concept",
-    "error_step": 2,
-    "time_s": 132,
+    "error_step": 3,
+    "time_s": 139,
     "visits": 1
    },
-   "Q22": {
-    "approach_id": "Q22_A1",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 23,
-    "visits": 1
-   },
-   "Q24": {
-    "approach_id": "Q24_A2",
-    "answer": "60",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 88,
-    "visits": 1
-   },
-   "Q25": {
+   "Q21": {
     "approach_id": null,
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 14,
+    "time_s": 6,
     "visits": 1
    },
-   "Q26": {
-    "approach_id": "Q26_A1",
+   "Q22": {
+    "approach_id": "Q22_A3",
+    "answer": "C",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 44,
+    "visits": 1
+   },
+   "Q23": {
+    "approach_id": "Q23_A3",
     "answer": "D",
+    "correct": false,
+    "error_type": "concept",
+    "error_step": 1,
+    "time_s": 118,
+    "visits": 1
+   },
+   "Q24": {
+    "approach_id": "Q24_A1",
+    "answer": "60",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 63,
+    "time_s": 80,
     "visits": 1
    },
-   "Q27": {
-    "approach_id": "Q27_A2",
-    "answer": "A",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 85,
-    "visits": 1
-   },
-   "Q28": {
-    "approach_id": "Q28_A3",
-    "answer": "D",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 74,
-    "visits": 1
-   },
-   "Q29": {
-    "approach_id": "Q29_OTHER",
+   "Q25": {
+    "approach_id": "Q25_A1",
     "answer": "B",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 60,
+    "time_s": 33,
+    "visits": 1
+   },
+   "Q27": {
+    "approach_id": "Q27_A2",
+    "answer": "C",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 1,
+    "time_s": 54,
+    "visits": 1
+   },
+   "Q28": {
+    "approach_id": "Q28_A2",
+    "answer": "C",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 2,
+    "time_s": 96,
+    "visits": 1
+   },
+   "Q29": {
+    "approach_id": "Q29_A2",
+    "answer": "B",
+    "correct": true,
+    "error_type": "none",
+    "error_step": null,
+    "time_s": 34,
     "visits": 1
    },
    "Q30": {
@@ -2613,52 +2622,43 @@
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 72,
+    "time_s": 86,
     "visits": 1
    },
    "Q1": {
     "approach_id": "Q1_A1",
-    "answer": "C",
-    "correct": true,
-    "error_type": "none",
-    "error_step": null,
-    "time_s": 56,
+    "answer": "D",
+    "correct": false,
+    "error_type": "calculation",
+    "error_step": 1,
+    "time_s": 54,
     "visits": 2
    },
    "Q2": {
-    "approach_id": "Q2_A2",
+    "approach_id": "Q2_A1",
     "answer": "98",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 74,
+    "time_s": 36,
     "visits": 2
    },
    "Q8": {
-    "approach_id": "Q8_A1",
-    "answer": "83",
+    "approach_id": "Q8_A2",
+    "answer": "81",
     "correct": false,
     "error_type": "concept",
     "error_step": 2,
-    "time_s": 71,
+    "time_s": 57,
     "visits": 2
    },
-   "Q21": {
-    "approach_id": "Q21_A3",
-    "answer": "A",
-    "correct": false,
-    "error_type": "concept",
-    "error_step": 3,
-    "time_s": 76,
-    "visits": 2
-   },
-   "Q23": {
-    "approach_id": "Q23_A1",
-    "answer": "A",
+   "Q26": {
+    "approach_id": "Q26_OTHER",
+    "answer": "D",
     "correct": true,
     "error_type": "none",
     "error_step": null,
-    "time_s": 90,
+    "time_s": 83,
     "visits": 2
    }
   }

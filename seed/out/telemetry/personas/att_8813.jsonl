@@ -1,6 +1,6 @@
 {"event_id":"ev_att_8813_0001","attempt_id":"att_8813","seq_no":1,"client_ts":"2026-10-04T09:59:59.083Z","mono_ms":14313501,"type":"attempt_started","question_id":null,"payload":{"device":"android","app_version":"1.4.2"}}
 {"event_id":"ev_att_8813_0002","attempt_id":"att_8813","seq_no":2,"client_ts":"2026-10-04T10:00:00.083Z","mono_ms":14314501,"type":"question_entered","question_id":"Q11","payload":{}}
-{"event_id":"ev_att_8813_0003","attempt_id":"att_8813","seq_no":3,"client_ts":"2026-10-04T10:01:15.083Z","mono_ms":14389501,"type":"answer_set","question_id":"Q11","payload":{"answer":"D"}}
+{"event_id":"ev_att_8813_0003","attempt_id":"att_8813","seq_no":3,"client_ts":"2026-10-04T10:01:15.083Z","mono_ms":14389501,"type":"answer_set","question_id":"Q11","payload":{"answer":"A"}}
 {"event_id":"ev_att_8813_0004","attempt_id":"att_8813","seq_no":4,"client_ts":"2026-10-04T10:02:02.083Z","mono_ms":14436501,"type":"question_left","question_id":"Q11","payload":{}}
 {"event_id":"ev_att_8813_0005","attempt_id":"att_8813","seq_no":5,"client_ts":"2026-10-04T10:02:02.083Z","mono_ms":14436501,"type":"question_entered","question_id":"Q12","payload":{}}
 {"event_id":"ev_att_8813_0006","attempt_id":"att_8813","seq_no":6,"client_ts":"2026-10-04T10:10:06.083Z","mono_ms":14920501,"type":"answer_set","question_id":"Q12","payload":{"answer":"30"}}

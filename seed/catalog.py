@@ -21,7 +21,7 @@ TESTS = [  # (test_id, name, kind, status, seq, duration_min, start (UTC), secti
 CONCEPTS = {  # position in the section -> concept (same positions in every test)
     "Physics": ["kinematics", "laws_of_motion", "work_energy", "rotational_motion", "gravitation",
                 "electrostatics", "current_electricity", "magnetism", "optics", "modern_physics"],
-    "Maths": ["limits", "matrices", "vectors", "definite_integrals", "conic_sections",
+    "Maths": ["differentiation", "matrices", "vectors", "definite_integrals", "conic_sections",
               "probability", "integration_by_parts", "complex_numbers", "sequences_series",
               "quadratic_equations"],
     "Chemistry": ["mole_concept", "thermodynamics", "chemical_equilibrium", "electrochemistry",
@@ -52,8 +52,9 @@ APPROACHES = {
                ["Apply sign convention", "Use 1/v - 1/u = 1/f", "Compute magnification"]),
     "modern_physics": ("energy level formula", "conservation laws", "de Broglie relation",
                        ["Write photon/electron energy", "Apply conservation", "Solve for the unknown"]),
-    "limits": ("standard series expansion", "L'Hopital rule", "algebraic manipulation",
-               ["Expand in series", "Cancel leading terms", "Read off the limit"]),
+    "differentiation": ("quotient + chain rule", "logarithmic differentiation", "first principles",
+                        ["Identify the outer and inner functions", "Apply quotient and chain rule",
+                         "Simplify the numerator"]),
     "matrices": ("row reduction", "adjoint method", "eigenvalue method",
                  ["Write augmented matrix", "Row reduce", "Read the solution"]),
     "vectors": ("component form", "scalar triple product", "geometric construction",
@@ -112,6 +113,17 @@ Q17_STEMS = {  # integration by parts; SIGN_ERR is the option a sign slip lands 
 }
 SIGN_ERR_ANSWER = {"GT1": "B", "GT2": "B", "HW1": "B", "GT3": "B", "GT4": "A"}
 
+# Stems that match the student's real handwritten photos (photos/real/). (test, qid) -> (stem, key, qtype)
+REAL_STEMS = {
+    ("GT1", "Q4"): ("A mass m on a smooth horizontal table is joined by a string through a hole to a hanging "
+                    "mass M. Find the angular frequency of small radial oscillations about the circular orbit "
+                    "(numerical factor in units of sqrt(g/r0)).", "2", "numerical"),
+    ("GT2", "Q11"): ("If g(x) = R with R = sqrt((x-1)/(x^4+1)), find g'(x). "
+                     "(A) (1+4x^3-3x^4) / (2 (x^4+1)^2 R)  (B) (1-4x^3+3x^4) / (2 (x^4+1)^2 R)  "
+                     "(C) (x^4+1-4x^3) / (2 (x^4+1)^2 R)  (D) (1+4x^3+3x^4) / (2 (x^4+1)^2 R)", "A", "MCQ"),
+    ("GT3", "Q19"): ("Find the sum of the two middle terms of the AP -4/3, -1, -2/3, ..., 4 1/3.", "3", "numerical"),
+}
+
 SUFFIXES = ["A1", "A2", "A3", "OTHER"]
 
 
@@ -145,6 +157,8 @@ def build_questions(test_id: str, sections: list[str], seed: int = 7) -> list[di
                 text, key, opts = Q17_STEMS[test_id]
                 qtype, difficulty = "MCQ", 3
                 stem = text + " " + " ".join(f"({c}) {o}" for c, o in zip("ABCD", opts))
+            if (test_id, qid) in REAL_STEMS:
+                stem, key, qtype = REAL_STEMS[(test_id, qid)]
             labels = {"A1": a1, "A2": a2, "A3": a3, "OTHER": "other method"}
             out.append({
                 "test_id": test_id, "question_id": qid, "section": section, "qtype": qtype,

@@ -10,18 +10,23 @@ from mindmap.common import queue, redis, s3
 from mindmap.common.settings import settings
 
 SEEN = "notified:telemetry"
+SEEN_PHOTOS = "notified:photos"
 
 
-def poll() -> int:
-    r, seen = redis.client(), None
-    seen = r.hgetall(SEEN)
+def poll(kind: str = "chunks") -> int:
+    """kind: 'chunks' (telemetry bucket -> chunk-queue) or 'photos' (photos bucket -> photo-queue)."""
+    cfg = settings()
+    bucket, queue_name, seen_key = ((cfg.s3_bucket_telemetry, cfg.sqs_chunk_queue, SEEN) if kind == "chunks"
+                                    else (cfg.s3_bucket_photos, cfg.sqs_photo_queue, SEEN_PHOTOS))
+    r = redis.client()
+    seen = r.hgetall(seen_key)
     msgs, marks = [], {}
-    for o in s3.list_objects():
+    for o in s3.list_objects(bucket=bucket):
         mark = f"{o['LastModified'].isoformat()}|{o['ETag']}"
         if seen.get(o["Key"]) != mark:
-            msgs.append({"bucket": settings().s3_bucket_telemetry, "key": o["Key"]})
+            msgs.append({"bucket": bucket, "key": o["Key"]})
             marks[o["Key"]] = mark
     if msgs:
-        queue.send_batch(settings().sqs_chunk_queue, msgs)
-        r.hset(SEEN, mapping=marks)
+        queue.send_batch(queue_name, msgs)
+        r.hset(seen_key, mapping=marks)
     return len(msgs)

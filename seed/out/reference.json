@@ -208,11 +208,11 @@
    "test_id": "GT1",
    "question_id": "Q4",
    "section": "Physics",
-   "qtype": "MCQ",
-   "answer_key": "B",
+   "qtype": "numerical",
+   "answer_key": "2",
    "concept": "rotational_motion",
    "difficulty": 5,
-   "stem": "[Physics] rotational motion: practice problem GT1-Q4.",
+   "stem": "A mass m on a smooth horizontal table is joined by a string through a hole to a hanging mass M. Find the angular frequency of small radial oscillations about the circular orbit (numerical factor in units of sqrt(g/r0)).",
    "approaches": [
     {
      "approach_id": "Q4_A1",
@@ -490,29 +490,29 @@
    "section": "Maths",
    "qtype": "MCQ",
    "answer_key": "A",
-   "concept": "limits",
+   "concept": "differentiation",
    "difficulty": 3,
-   "stem": "[Maths] limits: practice problem GT1-Q11.",
+   "stem": "[Maths] differentiation: practice problem GT1-Q11.",
    "approaches": [
     {
      "approach_id": "Q11_A1",
-     "label": "standard series expansion",
+     "label": "quotient + chain rule",
      "is_specified": true,
      "reference_steps": [
-      "Expand in series",
-      "Cancel leading terms",
-      "Read off the limit"
+      "Identify the outer and inner functions",
+      "Apply quotient and chain rule",
+      "Simplify the numerator"
      ]
     },
     {
      "approach_id": "Q11_A2",
-     "label": "L'Hopital rule",
+     "label": "logarithmic differentiation",
      "is_specified": false,
      "reference_steps": []
     },
     {
      "approach_id": "Q11_A3",
-     "label": "algebraic manipulation",
+     "label": "first principles",
      "is_specified": false,
      "reference_steps": []
     },
@@ -1689,30 +1689,30 @@
    "question_id": "Q11",
    "section": "Maths",
    "qtype": "MCQ",
-   "answer_key": "D",
-   "concept": "limits",
+   "answer_key": "A",
+   "concept": "differentiation",
    "difficulty": 3,
-   "stem": "[Maths] limits: practice problem GT2-Q11.",
+   "stem": "If g(x) = R with R = sqrt((x-1)/(x^4+1)), find g'(x). (A) (1+4x^3-3x^4) / (2 (x^4+1)^2 R)  (B) (1-4x^3+3x^4) / (2 (x^4+1)^2 R)  (C) (x^4+1-4x^3) / (2 (x^4+1)^2 R)  (D) (1+4x^3+3x^4) / (2 (x^4+1)^2 R)",
    "approaches": [
     {
      "approach_id": "Q11_A1",
-     "label": "standard series expansion",
+     "label": "quotient + chain rule",
      "is_specified": true,
      "reference_steps": [
-      "Expand in series",
-      "Cancel leading terms",
-      "Read off the limit"
+      "Identify the outer and inner functions",
+      "Apply quotient and chain rule",
+      "Simplify the numerator"
      ]
     },
     {
      "approach_id": "Q11_A2",
-     "label": "L'Hopital rule",
+     "label": "logarithmic differentiation",
      "is_specified": false,
      "reference_steps": []
     },
     {
      "approach_id": "Q11_A3",
-     "label": "algebraic manipulation",
+     "label": "first principles",
      "is_specified": false,
      "reference_steps": []
     },
@@ -2490,29 +2490,29 @@
    "section": "Maths",
    "qtype": "MCQ",
    "answer_key": "D",
-   "concept": "limits",
+   "concept": "differentiation",
    "difficulty": 3,
-   "stem": "[Maths] limits: practice problem HW1-Q11.",
+   "stem": "[Maths] differentiation: practice problem HW1-Q11.",
    "approaches": [
     {
      "approach_id": "Q11_A1",
-     "label": "standard series expansion",
+     "label": "quotient + chain rule",
      "is_specified": true,
      "reference_steps": [
-      "Expand in series",
-      "Cancel leading terms",
-      "Read off the limit"
+      "Identify the outer and inner functions",
+      "Apply quotient and chain rule",
+      "Simplify the numerator"
      ]
     },
     {
      "approach_id": "Q11_A2",
-     "label": "L'Hopital rule",
+     "label": "logarithmic differentiation",
      "is_specified": false,
      "reference_steps": []
     },
     {
      "approach_id": "Q11_A3",
-     "label": "algebraic manipulation",
+     "label": "first principles",
      "is_specified": false,
      "reference_steps": []
     },
@@ -3290,29 +3290,29 @@
    "section": "Maths",
    "qtype": "MCQ",
    "answer_key": "C",
-   "concept": "limits",
+   "concept": "differentiation",
    "difficulty": 5,
-   "stem": "[Maths] limits: practice problem GT3-Q11.",
+   "stem": "[Maths] differentiation: practice problem GT3-Q11.",
    "approaches": [
     {
      "approach_id": "Q11_A1",
-     "label": "standard series expansion",
+     "label": "quotient + chain rule",
      "is_specified": true,
      "reference_steps": [
-      "Expand in series",
-      "Cancel leading terms",
-      "Read off the limit"
+      "Identify the outer and inner functions",
+      "Apply quotient and chain rule",
+      "Simplify the numerator"
      ]
     },
     {
      "approach_id": "Q11_A2",
-     "label": "L'Hopital rule",
+     "label": "logarithmic differentiation",
      "is_specified": false,
      "reference_steps": []
     },
     {
      "approach_id": "Q11_A3",
-     "label": "algebraic manipulation",
+     "label": "first principles",
      "is_specified": false,
      "reference_steps": []
     },
@@ -3608,11 +3608,11 @@
    "test_id": "GT3",
    "question_id": "Q19",
    "section": "Maths",
-   "qtype": "MCQ",
-   "answer_key": "D",
+   "qtype": "numerical",
+   "answer_key": "3",
    "concept": "sequences_series",
    "difficulty": 2,
-   "stem": "[Maths] sequences series: practice problem GT3-Q19.",
+   "stem": "Find the sum of the two middle terms of the AP -4/3, -1, -2/3, ..., 4 1/3.",
    "approaches": [
     {
      "approach_id": "Q19_A1",
@@ -4490,29 +4490,29 @@
    "section": "Maths",
    "qtype": "numerical",
    "answer_key": "16",
-   "concept": "limits",
+   "concept": "differentiation",
    "difficulty": 5,
-   "stem": "[Maths] limits: practice problem GT4-Q11.",
+   "stem": "[Maths] differentiation: practice problem GT4-Q11.",
    "approaches": [
     {
      "approach_id": "Q11_A1",
-     "label": "standard series expansion",
+     "label": "quotient + chain rule",
      "is_specified": true,
      "reference_steps": [
-      "Expand in series",
-      "Cancel leading terms",
-      "Read off the limit"
+      "Identify the outer and inner functions",
+      "Apply quotient and chain rule",
+      "Simplify the numerator"
      ]
     },
     {
      "approach_id": "Q11_A2",
-     "label": "L'Hopital rule",
+     "label": "logarithmic differentiation",
      "is_specified": false,
      "reference_steps": []
     },
     {
      "approach_id": "Q11_A3",
-     "label": "algebraic manipulation",
+     "label": "first principles",
      "is_specified": false,
      "reference_steps": []
     },
@@ -6731,7 +6731,7 @@
    "attempt_id": "att_GT1_b_004",
    "student_id": "b_004",
    "test_id": "GT1",
-   "total_s": 3361
+   "total_s": 3600
   },
   {
    "attempt_id": "att_GT1_b_005",
@@ -6749,7 +6749,7 @@
    "attempt_id": "att_GT1_b_007",
    "student_id": "b_007",
    "test_id": "GT1",
-   "total_s": 3130
+   "total_s": 3148
   },
   {
    "attempt_id": "att_GT1_b_008",
@@ -6767,7 +6767,7 @@
    "attempt_id": "att_GT1_b_010",
    "student_id": "b_010",
    "test_id": "GT1",
-   "total_s": 2164
+   "total_s": 2182
   },
   {
    "attempt_id": "att_GT1_b_011",
@@ -6785,7 +6785,7 @@
    "attempt_id": "att_GT1_b_013",
    "student_id": "b_013",
    "test_id": "GT1",
-   "total_s": 2057
+   "total_s": 1868
   },
   {
    "attempt_id": "att_GT1_b_014",
@@ -6857,13 +6857,13 @@
    "attempt_id": "att_GT1_b_025",
    "student_id": "b_025",
    "test_id": "GT1",
-   "total_s": 1834
+   "total_s": 2475
   },
   {
    "attempt_id": "att_GT1_b_026",
    "student_id": "b_026",
    "test_id": "GT1",
-   "total_s": 1600
+   "total_s": 1470
   },
   {
    "attempt_id": "att_GT1_b_027",
@@ -6875,7 +6875,7 @@
    "attempt_id": "att_GT1_b_028",
    "student_id": "b_028",
    "test_id": "GT1",
-   "total_s": 2895
+   "total_s": 2868
   },
   {
    "attempt_id": "att_GT1_b_029",
@@ -6959,7 +6959,7 @@
    "attempt_id": "att_GT1_b_042",
    "student_id": "b_042",
    "test_id": "GT1",
-   "total_s": 2606
+   "total_s": 2594
   },
   {
    "attempt_id": "att_GT1_b_043",
@@ -7121,13 +7121,13 @@
    "attempt_id": "att_GT1_b_069",
    "student_id": "b_069",
    "test_id": "GT1",
-   "total_s": 2399
+   "total_s": 2130
   },
   {
    "attempt_id": "att_GT1_b_070",
    "student_id": "b_070",
    "test_id": "GT1",
-   "total_s": 3600
+   "total_s": 3599
   },
   {
    "attempt_id": "att_GT1_b_071",
@@ -7175,7 +7175,7 @@
    "attempt_id": "att_GT1_b_078",
    "student_id": "b_078",
    "test_id": "GT1",
-   "total_s": 2450
+   "total_s": 2278
   },
   {
    "attempt_id": "att_GT1_b_079",
@@ -7193,7 +7193,7 @@
    "attempt_id": "att_GT1_b_081",
    "student_id": "b_081",
    "test_id": "GT1",
-   "total_s": 2398
+   "total_s": 2597
   },
   {
    "attempt_id": "att_GT1_b_082",
@@ -7235,7 +7235,7 @@
    "attempt_id": "att_GT1_b_088",
    "student_id": "b_088",
    "test_id": "GT1",
-   "total_s": 2884
+   "total_s": 2834
   },
   {
    "attempt_id": "att_GT1_b_089",
@@ -7247,7 +7247,7 @@
    "attempt_id": "att_GT1_b_090",
    "student_id": "b_090",
    "test_id": "GT1",
-   "total_s": 2686
+   "total_s": 2218
   },
   {
    "attempt_id": "att_GT1_b_091",
@@ -7259,7 +7259,7 @@
    "attempt_id": "att_GT1_b_092",
    "student_id": "b_092",
    "test_id": "GT1",
-   "total_s": 2488
+   "total_s": 2508
   },
   {
    "attempt_id": "att_GT1_b_093",
@@ -7319,13 +7319,13 @@
    "attempt_id": "att_GT1_b_102",
    "student_id": "b_102",
    "test_id": "GT1",
-   "total_s": 2922
+   "total_s": 2944
   },
   {
    "attempt_id": "att_GT1_b_103",
    "student_id": "b_103",
    "test_id": "GT1",
-   "total_s": 2489
+   "total_s": 2850
   },
   {
    "attempt_id": "att_GT1_b_104",
@@ -7397,7 +7397,7 @@
    "attempt_id": "att_GT1_b_115",
    "student_id": "b_115",
    "test_id": "GT1",
-   "total_s": 3431
+   "total_s": 3299
   },
   {
    "attempt_id": "att_GT1_b_116",
@@ -7451,13 +7451,13 @@
    "attempt_id": "att_GT1_b_124",
    "student_id": "b_124",
    "test_id": "GT1",
-   "total_s": 2436
+   "total_s": 2083
   },
   {
    "attempt_id": "att_GT1_b_125",
    "student_id": "b_125",
    "test_id": "GT1",
-   "total_s": 2421
+   "total_s": 2378
   },
   {
    "attempt_id": "att_GT1_b_126",
@@ -7571,7 +7571,7 @@
    "attempt_id": "att_GT1_b_144",
    "student_id": "b_144",
    "test_id": "GT1",
-   "total_s": 2875
+   "total_s": 2790
   },
   {
    "attempt_id": "att_GT1_b_145",
@@ -7625,7 +7625,7 @@
    "attempt_id": "att_GT1_b_153",
    "student_id": "b_153",
    "test_id": "GT1",
-   "total_s": 2244
+   "total_s": 1876
   },
   {
    "attempt_id": "att_GT1_b_154",
@@ -7661,7 +7661,7 @@
    "attempt_id": "att_GT1_b_159",
    "student_id": "b_159",
    "test_id": "GT1",
-   "total_s": 3175
+   "total_s": 3008
   },
   {
    "attempt_id": "att_GT1_b_160",
@@ -7721,7 +7721,7 @@
    "attempt_id": "att_GT1_b_169",
    "student_id": "b_169",
    "test_id": "GT1",
-   "total_s": 2679
+   "total_s": 3024
   },
   {
    "attempt_id": "att_GT1_b_170",
@@ -7739,7 +7739,7 @@
    "attempt_id": "att_GT1_b_172",
    "student_id": "b_172",
    "test_id": "GT1",
-   "total_s": 2372
+   "total_s": 2591
   },
   {
    "attempt_id": "att_GT1_b_173",
@@ -7763,7 +7763,7 @@
    "attempt_id": "att_GT1_b_176",
    "student_id": "b_176",
    "test_id": "GT1",
-   "total_s": 2373
+   "total_s": 2634
   },
   {
    "attempt_id": "att_GT1_b_177",
@@ -7781,7 +7781,7 @@
    "attempt_id": "att_GT1_b_179",
    "student_id": "b_179",
    "test_id": "GT1",
-   "total_s": 2932
+   "total_s": 2816
   },
   {
    "attempt_id": "att_GT1_b_180",
@@ -7859,7 +7859,7 @@
    "attempt_id": "att_GT1_b_192",
    "student_id": "b_192",
    "test_id": "GT1",
-   "total_s": 2490
+   "total_s": 2792
   },
   {
    "attempt_id": "att_GT1_b_193",
@@ -7883,7 +7883,7 @@
    "attempt_id": "att_GT1_b_196",
    "student_id": "b_196",
    "test_id": "GT1",
-   "total_s": 2257
+   "total_s": 2421
   },
   {
    "attempt_id": "att_GT1_b_197",
@@ -7901,13 +7901,13 @@
    "attempt_id": "att_GT1_b_199",
    "student_id": "b_199",
    "test_id": "GT1",
-   "total_s": 2324
+   "total_s": 2178
   },
   {
    "attempt_id": "att_GT1_b_200",
    "student_id": "b_200",
    "test_id": "GT1",
-   "total_s": 3469
+   "total_s": 2564
   },
   {
    "attempt_id": "att_GT2_b_001",
@@ -10373,7 +10373,7 @@
    "attempt_id": "att_GT3_b_011",
    "student_id": "b_011",
    "test_id": "GT3",
-   "total_s": 2089
+   "total_s": 2097
   },
   {
    "attempt_id": "att_GT3_b_012",
@@ -10499,7 +10499,7 @@
    "attempt_id": "att_GT3_b_032",
    "student_id": "b_032",
    "test_id": "GT3",
-   "total_s": 1940
+   "total_s": 1927
   },
   {
    "attempt_id": "att_GT3_b_033",
@@ -10553,7 +10553,7 @@
    "attempt_id": "att_GT3_b_041",
    "student_id": "b_041",
    "test_id": "GT3",
-   "total_s": 3170
+   "total_s": 2993
   },
   {
    "attempt_id": "att_GT3_b_042",
@@ -10565,7 +10565,7 @@
    "attempt_id": "att_GT3_b_043",
    "student_id": "b_043",
    "test_id": "GT3",
-   "total_s": 2972
+   "total_s": 2843
   },
   {
    "attempt_id": "att_GT3_b_044",
@@ -10601,13 +10601,13 @@
    "attempt_id": "att_GT3_b_049",
    "student_id": "b_049",
    "test_id": "GT3",
-   "total_s": 2628
+   "total_s": 2601
   },
   {
    "attempt_id": "att_GT3_b_050",
    "student_id": "b_050",
    "test_id": "GT3",
-   "total_s": 3575
+   "total_s": 3585
   },
   {
    "attempt_id": "att_GT3_b_051",
@@ -10625,7 +10625,7 @@
    "attempt_id": "att_GT3_b_053",
    "student_id": "b_053",
    "test_id": "GT3",
-   "total_s": 2987
+   "total_s": 3012
   },
   {
    "attempt_id": "att_GT3_b_054",
@@ -10919,7 +10919,7 @@
    "attempt_id": "att_GT3_b_102",
    "student_id": "b_102",
    "test_id": "GT3",
-   "total_s": 3600
+   "total_s": 3532
   },
   {
    "attempt_id": "att_GT3_b_103",
@@ -11003,7 +11003,7 @@
    "attempt_id": "att_GT3_b_116",
    "student_id": "b_116",
    "test_id": "GT3",
-   "total_s": 2628
+   "total_s": 2676
   },
   {
    "attempt_id": "att_GT3_b_117",
@@ -11051,7 +11051,7 @@
    "attempt_id": "att_GT3_b_124",
    "student_id": "b_124",
    "test_id": "GT3",
-   "total_s": 2407
+   "total_s": 2390
   },
   {
    "attempt_id": "att_GT3_b_125",
@@ -11069,7 +11069,7 @@
    "attempt_id": "att_GT3_b_127",
    "student_id": "b_127",
    "test_id": "GT3",
-   "total_s": 1765
+   "total_s": 1829
   },
   {
    "attempt_id": "att_GT3_b_128",
@@ -11411,7 +11411,7 @@
    "attempt_id": "att_GT3_b_184",
    "student_id": "b_184",
    "test_id": "GT3",
-   "total_s": 2531
+   "total_s": 2554
   },
   {
    "attempt_id": "att_GT3_b_185",
@@ -11513,7 +11513,7 @@
    "attempt_id": "att_8812",
    "student_id": "s_1042",
    "test_id": "GT1",
-   "total_s": 3403
+   "total_s": 3394
   },
   {
    "attempt_id": "att_8813",
@@ -11537,7 +11537,7 @@
    "attempt_id": "att_8912",
    "student_id": "s_2077",
    "test_id": "GT1",
-   "total_s": 1271
+   "total_s": 1408
   },
   {
    "attempt_id": "att_8913",
@@ -11561,13 +11561,13 @@
    "attempt_id": "att_9012",
    "student_id": "s_3110",
    "test_id": "GT1",
-   "total_s": 2538
+   "total_s": 2864
   },
   {
    "attempt_id": "att_9013",
    "student_id": "s_3110",
    "test_id": "GT2",
-   "total_s": 2273
+   "total_s": 2245
   },
   {
    "attempt_id": "att_9014",
@@ -11579,11 +11579,11 @@
    "attempt_id": "att_9015",
    "student_id": "s_3110",
    "test_id": "GT3",
-   "total_s": 2970
+   "total_s": 2915
   }
  ],
  "q14_class_a1_median_s": {
-  "GT1": 185,
+  "GT1": 176,
   "GT2": 196,
   "HW1": 188,
   "GT3": 174
