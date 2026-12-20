@@ -69,3 +69,10 @@ def test_architecture_doc_lists_every_stage():
     for token in ("S1", "S2", "S3", "S4", "S5", "S6", "Layer 2", "Layer 3", "KEDA", "Argo", "SQS", "Case A", "Case B"):
         assert token in arch, token
     assert len(STAGES) == 9
+
+
+def test_readme_has_both_architecture_diagrams_and_the_eraser_link():
+    assert README.count("```mermaid") == 2
+    assert "app.eraser.io/workspace/Cj8s1Y1z0kkw9RTk84QT" in README
+    for needle in ("S4 question ruling", "Argo Workflows", "KEDA", "Bedrock", "Upload-link API", "Layer 3 profile"):
+        assert needle in README, needle

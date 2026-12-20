@@ -172,14 +172,100 @@ These are worth settling before building the full system; the prototype follows 
 5. Bedrock batch dispatcher and result reader, KEDA/Argo manifests, Redis context bundle and hot cache, outbox, retention.
 6. Measure confidence threshold and ruling accuracy on ~100 real rough-work photos; replace the synthesised fixtures with real model output.
 
-## Architecture (full diagram: [docs/architecture-mapping.md](docs/architecture-mapping.md))
+## Architecture
 
+The design's architecture diagram is in Eraser: **[Student Mindmap architecture on Eraser](https://app.eraser.io/workspace/Cj8s1Y1z0kkw9RTk84QT)** (a private workspace link: it needs an Eraser login with access). The two diagrams below are a remake in Mermaid so they render here on GitHub; they were drawn from the written design in `docs/` (the Eraser file itself could not be opened to copy from), so compare them with the Eraser version if they differ. How the prototype maps onto them is in [docs/architecture-mapping.md](docs/architecture-mapping.md), which also has a diagram of the prototype's own data flow.
+
+#### Diagram 1 · The pipeline: 9 steps, only 3 call an AI
+
+```mermaid
+flowchart TB
+  classDef ai fill:#fde68a,stroke:#b45309,color:#1f2933,stroke-width:2px
+  classDef code fill:#e6f4f1,stroke:#0f766e,color:#1f2933
+  classDef store fill:#eef2f7,stroke:#52606d,color:#1f2933
+
+  HOST[("Host exam module<br/>questions, keys, tags,<br/>reference solutions, layout")]:::store
+  subgraph P1["1 · Question context (test published)"]
+    CTX["Context sync<br/>+ stats + bundle"]:::code
+  end
+  subgraph P2["2 · Ingestion (during and right after the test)"]
+    DEV["Device log<br/>5-min gzip chunks"]:::code
+    PHO["Rough-work photos<br/>(after the exam)"]:::code
+    ING["Event writer · photo intake<br/>attempt closer · join with results"]:::code
+  end
+  subgraph P3["3 · Analysis (after close)"]
+    S1["S1 facts"]:::code --> S2["S2 class stats<br/>(barrier)"]:::code --> S3["S3 triage"]:::code
+    S3 --> S4["S4 question ruling<br/>AI 1 · Haiku 5.5 vision<br/>retry: Sonnet 5.5"]:::ai
+    S4 --> S5["S5 approach timing<br/>(barrier)"]:::code --> S6["S6 attempt card"]:::code
+  end
+  subgraph P4["4 · Memory (once per test)"]
+    L2["Layer 2 summary"]:::code --> INS["Test insight<br/>AI 2 · Haiku 5.5"]:::ai --> L3["Layer 3 profile<br/>(fixed size)"]:::code
+  end
+  subgraph P5["5 · Prompts (on schedule)"]
+    PLAN["Planner: score plans"]:::code --> STR["Pre-exam strategy<br/>AI 3 · Haiku 5.5<br/>24 h before the test"]:::ai
+  end
+  PG[("Postgres: the record<br/>S3: chunks and photos")]:::store
+
+  HOST --> CTX --> S1
+  DEV --> ING
+  PHO --> ING
+  ING --> S1
+  S6 --> L2
+  L3 --> PLAN
+  STR -. "plan vs actual sets<br/>'action followed'" .-> L3
+  P3 -.- PG
+  P4 -.- PG
 ```
-device log -> upload-link API -> S3 ->(event)-> chunk queue -> event writer -> Postgres      } during the exam
-photos -> one call, pre-signed links -> S3 ->(event)-> photo queue -> photo intake -> Postgres } after the exam
-S1 facts -> S2 class stats* -> S3 triage -> S4 AI ruling -> S5 approach timing* -> S6 cards -> L2 summary -> AI insight -> L3 profile
-                                                                  (* barriers)                                  -> planner -> AI strategy
+
+#### Diagram 2 · Where it runs: exam traffic goes to S3, everything else is queues and jobs
+
+```mermaid
+flowchart TB
+  classDef ai fill:#fde68a,stroke:#b45309,color:#1f2933,stroke-width:2px
+  classDef store fill:#eef2f7,stroke:#52606d,color:#1f2933
+  classDef run fill:#e6f4f1,stroke:#0f766e,color:#1f2933
+  classDef ctl fill:#ede9fe,stroke:#6d28d9,color:#1f2933
+
+  APP["Student app<br/>(host exam app + telemetry SDK)"]
+  API["Upload-link API<br/>(one link call per student)"]:::run
+  APP -- "1 pre-signed link" --> API
+  APP == "chunks every 5 min<br/>photos after the exam" ==> S3[("S3<br/>chunks · photos<br/>context bundles")]:::store
+
+  S3 -- "ObjectCreated" --> QC[["SQS chunk queue"]]:::store
+  S3 -- "ObjectCreated" --> QP[["SQS photo queue"]]:::store
+  QC --> EW["Event writer pods<br/>(KEDA-scaled)"]:::run
+  QP --> PI["Photo intake pods<br/>pHash · blur · blank<br/>(KEDA-scaled)"]:::run
+  EW --> PG
+  PI --> PG
+
+  subgraph CLUSTER["Kubernetes cluster"]
+    ARGO{{"Argo Workflows<br/>one run per test<br/>barriers at S2, S5, end of S4"}}:::ctl
+    JOBS["Indexed Jobs · bundles of 100<br/>S1 S2 S3 S5 S6 · summary · profile · planner"]:::run
+    KEDA{{"KEDA<br/>scales queue workers on backlog"}}:::ctl
+    AIW["AI workers<br/>(Case B: prompt, insight, strategy queues)"]:::run
+    DISP["Batch dispatcher + result reader<br/>(Case A)"]:::run
+    ARGO --> JOBS
+    ARGO --> DISP
+    KEDA -.-> EW
+    KEDA -.-> PI
+    KEDA -.-> AIW
+  end
+
+  JOBS <--> PG[("Postgres + PgBouncer<br/>system of record · read replica")]:::store
+  JOBS --> QR[["SQS prompt, insight, strategy queues"]]:::store --> AIW
+  AIW --> PG
+  DISP -- "JSONL per ~20k prompts" --> BR["Amazon Bedrock<br/>Haiku 5.5 · Sonnet 5.5<br/>batch inference · on-demand"]:::ai
+  AIW -- "through the rate limiter" --> BR
+  RED[("Redis<br/>context bundle · hot cache<br/>token-bucket rate limiter · per-key locks")]:::store
+  JOBS -.-> RED
+  AIW -.-> RED
+  BR --> PG
+  PG --> READ["Student app reads stored results only<br/>(Redis in front for hot rows)"]:::run
 ```
+
+Amber boxes are the only AI calls. Purple hexagons are the controllers: Argo decides what runs next for job workers, KEDA sets pod counts for queue workers.
+
+**Prototype to production**
 
 | Prototype piece | Production |
 |---|---|
