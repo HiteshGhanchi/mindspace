@@ -129,7 +129,7 @@ def verify(ins: Insight, refs: dict, user_text: str, test_id: str, prev: str | N
     return checks
 
 
-def draft_insight(test_id: str, summ: dict, refs: dict) -> dict:
+def draft_insight(test_id: str, summ: dict, refs: dict, prev: str | None = None) -> dict:
     """Deterministic insight from the refs (template). Everything it cites verifies by construction."""
     S = sorted((i for i, r in refs.items() if r["kind"] == "S"), key=lambda i: -refs[i]["cost"])
     M = sorted((i for i, r in refs.items() if r["kind"] == "M"), key=lambda i: -refs[i]["cost"])
@@ -178,7 +178,10 @@ def draft_insight(test_id: str, summ: dict, refs: dict) -> dict:
         pieces.append("right answers were changed to wrong")
     if "time_sink" in cand and len(pieces) < 2 and refs[cand["time_sink"]["evidence"][0]]["cost"] >= 1.0:
         pieces.append(f"{cand['time_sink']['target']} overran by {refs[cand['time_sink']['evidence'][0]]['cost']} min")
-    headline = up(" and ".join(pieces[:2]) or f"{test_id} was a steady attempt") + "."
+    base = up(" and ".join(pieces[:2]) or f"{test_id} was a steady attempt") + "."
+    variants = [base] + [v + base[0].lower() + base[1:] for v in
+                         ("Still the main issue: ", "No change yet: ", "Again this test: ", "Still not fixed: ")]
+    headline = next((h for h in variants if not prev or h.strip() != prev.strip()), variants[-1])
     actions = []
     sign = next((m for m in M if refs[m]["diag"] == "sign_error"), None)
     prio = []
@@ -254,7 +257,7 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
                          "; ".join(f"{c['check']} ({c['detail']})" for c in checks if not c["ok"]))
             if out is None:
                 stats["template"] += 1
-                d = draft_insight(test_id, summ, refs)
+                d = draft_insight(test_id, summ, refs, prev)
                 ins = Insight.model_validate(d)
                 out = {"insight": ins.model_dump(), "checks": [{"check": "schema valid", "ok": True, "detail": ""}]
                        + verify(ins, refs, user, test_id, prev), "source": "template", "source_model": "template"}

@@ -4,7 +4,7 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised: template insight built from the attempt's Layer 2 summary",
  "response": {
-  "headline": "Fast guesses lost marks and right answers were changed to wrong.",
+  "headline": "Still the main issue: fast guesses lost marks and right answers were changed to wrong.",
   "findings": [
    {
     "type": "careless",

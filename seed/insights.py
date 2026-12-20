@@ -29,14 +29,16 @@ def write(attempt: str, tier: str, ins: dict, source: str) -> None:
 def main() -> None:
     n = 0
     with db.connect() as con:
-        rows = con.execute("SELECT a.attempt_id, a.test_id FROM attempt a JOIN student s USING (student_id) "
-                           "WHERE NOT s.is_background ORDER BY 1").fetchall()
-        for a, tid in rows:
+        rows = con.execute("SELECT a.attempt_id, a.test_id, a.student_id FROM attempt a JOIN student s USING (student_id) "
+                           "JOIN test t USING (test_id) WHERE NOT s.is_background ORDER BY a.student_id, t.seq").fetchall()
+        last: dict[str, str] = {}                  # previous headline per student, as the pipeline will see it
+        for a, tid, sid in rows:
             summ = dict(zip(COLS, con.execute(f"SELECT {', '.join(COLS)} FROM test_summary WHERE attempt_id=%s",
                                               (a,)).fetchone()))
             kind = con.execute("SELECT kind FROM test WHERE test_id=%s", (tid,)).fetchone()[0]
             _, _, refs = L.build_prompt({"test_id": tid, "kind": kind}, summ, None)
-            d = L.draft_insight(tid, summ, refs)
+            d = L.draft_insight(tid, summ, refs, last.get(sid))
+            last[sid] = d["headline"]
             rng = random.Random(f"insight-{a}")
             for f in d["findings"]:
                 f["confidence"] = round(min(0.95, f["confidence"] + rng.uniform(-0.03, 0.03)), 2)
