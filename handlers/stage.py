@@ -53,6 +53,10 @@ def handler(event, context=None):
     if stage == "plan":
         return _plan(event)
     if stage == "finish":
+        for a in track:                                     # plan vs actual, when the attempt had a plan (coaching demo)
+            note = run.check_plan_for(a)
+            if note:
+                run.set_status(a, "strategy", "done", run.detail("strategy", a) + "; " + note)
         with db.connect() as con:
             con.execute("UPDATE attempt SET status='analysed' WHERE attempt_id = ANY(%s)", (track,))
             con.commit()

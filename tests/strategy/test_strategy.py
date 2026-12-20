@@ -207,3 +207,70 @@ def test_prompt_never_contains_event_rows_in_stored_plans(con):
     for (p,) in con.execute("SELECT prompt_text FROM strategy_plan"):
         for bad in ("ev_att_", "event_id", "seq_no", "mono_ms"):
             assert bad not in p
+
+
+# ---- M8: plan vs actual on a short test, the cap check, and the profile update -------------------
+SAMPLE = {"section_order": ["Maths", "Physics", "Chemistry"], "time_box_min": {"Maths": 2.7, "Physics": 1.08, "Chemistry": 0.67},
+          "per_question_cap_min": 0.38, "review_min": 0.42, "endgame": "review5"}
+
+
+def short_actual(**kw):
+    a = {"totals": {}, "sections": {"Maths": {"time_min": 2.8}, "Physics": {"time_min": 1.1}, "Chemistry": {"time_min": 0.6}},
+         "behaviour": {"nav_sections": ["Maths", "Physics", "Chemistry"], "n_over_5min": 0, "unused_min": 0.5}}
+    a["behaviour"].update(kw)
+    return a
+
+
+def test_a_5_minute_plan_is_judged_on_5_minute_numbers_not_60_minute_ones():
+    ok = follow.check_plan(SAMPLE, short_actual(), duration_min=5, max_q_min=0.40)
+    assert ok["followed"] and all(ok["parts"].values())
+    late = follow.check_plan(SAMPLE, short_actual(unused_min=0.1), duration_min=5, max_q_min=0.40)
+    assert not late["followed"] and not late["parts"]["review"]            # the old fixed 5-minute review rule would have failed everyone
+
+
+def test_cap_is_checked_against_the_longest_actual_question():
+    assert follow.check_plan(SAMPLE, short_actual(), 5, max_q_min=0.41)["parts"]["cap"]          # within 10%
+    assert not follow.check_plan(SAMPLE, short_actual(), 5, max_q_min=1.5)["parts"]["cap"]       # stayed 1.5 min on one question
+
+
+def test_overrunning_a_box_by_more_than_the_slack_fails_boxes():
+    a = short_actual(); a["sections"]["Maths"]["time_min"] = 4.5
+    assert not follow.check_plan(SAMPLE, a, 5, 0.3)["parts"]["boxes"]
+
+
+def test_plan_parts_map_to_the_insight_actions_they_stand_for():
+    assert follow.PART_ROW["cap"][0] == "timebox" and follow.PART_ROW["review"][0] == "final_review"
+    assert follow.PART_ROW["boxes"][3] == "time_management" and follow.PART_ROW["order"][1] is None
+
+
+def test_apply_to_profile_sets_only_pending_actions_and_can_be_rolled_back(pg_con):
+    c = pg_con
+    c.execute("UPDATE behaviour_trait SET last_action='timebox:Maths', last_action_seq=1, action_followed=NULL WHERE student_id='s_1042' AND trait_id='overruns_hard_questions'")
+    c.execute("UPDATE behaviour_trait SET last_action='final_review:GT1', last_action_seq=1, action_followed=TRUE WHERE student_id='s_1042' AND trait_id='late_rush'")
+    done = follow.apply_to_profile(c, "s_1042", {"cap": True, "review": False, "boxes": True, "order": True}, 2)
+    assert [d["row"] for d in done] == ["overruns_hard_questions"] and done[0]["followed"] is True      # late_rush was already judged: untouched
+    assert c.execute("SELECT action_followed FROM behaviour_trait WHERE student_id='s_1042' AND trait_id='late_rush'").fetchone()[0] is True
+    c.rollback()
+
+
+@pytest.fixture
+def pg_con():
+    import psycopg
+    from mindmap.common import db
+    try:
+        c = db.connect()
+    except (psycopg.OperationalError, RuntimeError):
+        pytest.skip("local Postgres not running")
+    if not c.execute("SELECT 1 FROM behaviour_trait WHERE student_id='s_1042'").fetchone():
+        pytest.skip("run the pipeline first")
+    yield c
+    c.rollback()
+    c.close()
+
+
+def test_an_action_given_by_this_same_test_is_not_judged_by_this_test(pg_con):
+    c = pg_con
+    c.execute("UPDATE behaviour_trait SET last_action='timebox:Maths', last_action_seq=2, action_followed=NULL WHERE student_id='s_1042' AND trait_id='overruns_hard_questions'")
+    assert follow.apply_to_profile(c, "s_1042", {"cap": True, "review": True, "boxes": True, "order": True}, 2) == []     # seq 2 == this test
+    assert [d["row"] for d in follow.apply_to_profile(c, "s_1042", {"cap": True, "review": True, "boxes": True, "order": True}, 3)] == ["overruns_hard_questions"]
+    c.rollback()

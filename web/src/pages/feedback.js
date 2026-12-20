@@ -19,6 +19,10 @@ export async function feedbackPage(ctx, id) {
   <h2>Time sinks</h2>${table('Where the minutes went; click a question for its card, ruling and photos', ['Question', 'What happened', 'Your time', 'Class median', 'Saveable'], d.time_sinks.map(sink))}
   <h2>Conceptual mistakes</h2>${table('Wrong answers and what caused them', ['Question', 'Concept', 'Cause', 'Detail'],
     d.mistakes.map((m) => `<tr><th scope="row"><a href="#/card/${id}/${m.q}">${m.q}</a></th><td>${esc(m.concept)}</td><td>${esc(m.diagnosis)}</td><td>${esc(m.line.split(': ').slice(1).join(': '))}${m.ignored ? ` <span class="chip info" title="${esc(m.ignored)}">AI part ignored</span>` : ''}</td></tr>`))}
+  ${d.plan_check ? `<h2>Your plan vs what you did</h2><section class="box"><p>${chip(d.plan_check.followed ? 'yes' : 'no').replace('>yes<', '>plan followed<').replace('>no<', '>plan not followed<')}
+    <span class="muted">section order ${esc(d.plan_check.order.join(' → '))} · cap ${d.plan_check.cap_min} min · longest question ${d.plan_check.max_question_min} min</span></p>
+    <ul class="plain">${d.plan_check.parts.map((p) => `<li>${esc(p.part)}: ${yn(p.ok)}</li>`).join('')}</ul>
+    ${d.plan_check.profile_rows.length ? `<p class="muted">Recorded on your profile: ${d.plan_check.profile_rows.map((r) => `${esc(r.row.replace(/_/g, ' '))} (${esc(r.action.replace(':', ' on '))}) → ${r.followed ? 'followed' : 'not followed'}`).join('; ')}</p>` : ''}</section>` : ''}
   <h2>Over time</h2><p class="muted">Profile rows that changed at this test. <a href="#/profile/${d.student_id}">Full timeline</a></p>
   ${table('Rows that changed this test', ['Row', 'Kind', 'Was', 'Now', 'Times seen', 'Last fix tried'], d.over_time.map((r) => `<tr><th scope="row">${esc(r.name)}</th><td>${r.kind}</td><td>${chip(r.was)}</td><td>${chip(r.status)}</td><td class="num">${r.seen}</td><td>${r.fix ? `${esc(r.fix.replace(':', ' on ').replace('_', ' '))}: ${yn(r.followed)}` : '<span class="muted">none yet</span>'}</td></tr>`))}
   ${ins ? `<details><summary>The exact prompt behind this insight (${ins.prompt_tokens} tokens)</summary><pre>${esc(ins.prompt_text)}</pre></details>` : ''}`, 'feedback');

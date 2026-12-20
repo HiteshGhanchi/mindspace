@@ -62,6 +62,7 @@ def attempt_page(aid: str) -> dict | None:
                       "line": c["card"]["line"], "ai": c["ai_used"], "ignored": c["card"]["ignored_ai"]} for c in mistakes]
     d["saveable_total"] = d["totals"]["saveable_min"]
     d["over_time"] = over_time(d["student_id"], d["test_id"])
+    d["plan_check"] = plan_check(d["student_id"], d["test_id"])
     if ins:
         h, f, a, ver, ptok, ptxt, checks, src = ins
         d["insight"] = {"headline": h, "findings": f, "actions": [{**x, "help": ACTION_HELP.get(x["action_id"], "")} for x in a],
@@ -114,12 +115,12 @@ def strategy_page(sid: str, test: str) -> dict | None:
     with db.connect() as con:
         r = con.execute(
             """SELECT p.candidates, p.chosen, p.why, p.prompt_text, p.prompt_tokens, p.validation, p.source, p.model_view,
-                      p.followed, p.followed_detail, s.name, s.persona, t.name, t.duration_min
+                      p.followed, p.followed_detail, s.name, s.persona, t.name, t.duration_min, p.created_at
                FROM strategy_plan p JOIN student s USING (student_id) JOIN test t USING (test_id)
                WHERE p.student_id=%s AND p.test_id=%s""", (sid, test)).fetchone()
     if not r:
         return None
-    cands, chosen, why, prompt, ptok, val, src, mv, fol, fd, sname, persona, tname, dur = r
+    cands, chosen, why, prompt, ptok, val, src, mv, fol, fd, sname, persona, tname, dur, created = r
     plan = next(c for c in cands if c["id"] == chosen["chosen"])
     review = rules()["strategy"]["review_min"] if chosen["endgame"] == "review5" else 0
     total = sum(chosen["time_box_min"].values()) + review
@@ -128,11 +129,13 @@ def strategy_page(sid: str, test: str) -> dict | None:
     if review:
         bars.append({"section": "Review", "min": review, "pct": round(100 * review / dur, 1)})
     extra = strategy_extra(sid, test, chosen, mv)
+    models = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "template": "code template (no model)", "sample": "sample plan"}
     return {**extra, "student_id": sid, "student": sname, "persona": persona, "test_id": test, "test": tname, "duration": dur,
             "candidates": cands, "chosen": chosen, "plan": plan, "why": why.split("\n") if why else [], "prompt": prompt,
             "prompt_tokens": ptok, "validation": val, "source": src, "bars": bars, "total_min": total,
             "rules": [{"id": x, "help": RULE_HELP.get(x, "")} for x in chosen["rules"]],
-            "budget": rules()["tokens"]["prompt_budget"], "followed": fol, "followed_detail": fd,
+            "budget": rules()["tokens"]["prompt_budget"], "followed": fol, "followed_detail": fd, "generated": created.strftime("%Y-%m-%d %H:%M UTC"), "model": models.get(src, src),
+            "previous_plan": previous_plan(sid, test),
             "profile_inputs": mv}
 
 
@@ -262,3 +265,30 @@ def strategy_extra(sid: str, test: str, chosen: dict, mv: dict) -> dict:
              for c, m, st_ in weak]
     return {"section_cards": cards, "spent": spent, "rule_reasons": reasons, "watch_for": watch,
             "last_judged": latest.get("judged", []), "n_tests": n}
+
+
+PART_TEXT = {"order": "section order", "boxes": "time boxes", "cap": "per-question cap", "review": "final review time"}
+
+
+def plan_check(sid: str, test_id: str) -> dict | None:
+    """The plan this student had for this test (if any) and whether they followed it, part by part."""
+    with db.connect() as con:
+        r = con.execute("SELECT chosen, followed, followed_detail, source FROM strategy_plan WHERE student_id=%s AND test_id=%s", (sid, test_id)).fetchone()
+    if not r or r[1] is None:
+        return None
+    chosen, followed, det, source = r
+    return {"source": source, "followed": followed, "order": chosen["section_order"], "boxes": chosen["time_box_min"],
+            "cap_min": chosen["per_question_cap_min"], "review_min": chosen.get("review_min"),
+            "parts": [{"part": PART_TEXT[k], "ok": v} for k, v in det["parts"].items()],
+            "max_question_min": det.get("max_question_min"), "profile_rows": det.get("profile_rows", [])}
+
+
+def previous_plan(sid: str, test: str) -> dict | None:
+    """The most recent EARLIER plan that has been checked against what the student actually did."""
+    with db.connect() as con:
+        r = con.execute("SELECT p.test_id, t.name, p.followed, p.followed_detail FROM strategy_plan p JOIN test t USING (test_id) "
+                        "WHERE p.student_id=%s AND p.test_id<>%s AND p.followed IS NOT NULL ORDER BY p.created_at DESC LIMIT 1", (sid, test)).fetchone()
+    if not r:
+        return None
+    return {"test": r[1], "followed": r[2], "parts": [{"part": PART_TEXT[k], "ok": v} for k, v in r[3]["parts"].items()],
+            "profile_rows": r[3].get("profile_rows", [])}

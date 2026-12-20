@@ -111,6 +111,20 @@ def progress(attempt_id: str) -> dict:
             "running": attempt_id in _running}
 
 
+def check_plan_for(attempt_id: str) -> str:
+    """Plan vs actual for this attempt, if it had a plan (the coaching demo). Returns a one-line summary or ''."""
+    from mindmap.strategy import follow
+    sid, test = _one("SELECT student_id, test_id FROM attempt WHERE attempt_id=%s", attempt_id)
+    with db.connect() as con:
+        v = follow.record(con, sid, test)
+        con.commit()
+    if not v:
+        return ""
+    ok = lambda b: "ok" if b else "missed"
+    p = v["parts"]
+    return f"plan {'followed' if v['followed'] else 'not followed'}: order {ok(p['order'])}, boxes {ok(p['boxes'])}, cap {ok(p['cap'])}, review {ok(p['review'])}"
+
+
 def run_strategy(sid: str, client=None) -> None:
     strategy_run.run(UPCOMING, students=[sid], client=client)
 
@@ -129,6 +143,9 @@ def _run(attempt_id: str) -> None:
             d = detail(stage, attempt_id)
             skipped = stage == "s4_ruling" and "no AI reply" in d
             set_status(attempt_id, stage, "skipped" if skipped else "done", d)
+        note = check_plan_for(attempt_id)
+        if note:
+            set_status(attempt_id, "strategy", "done", detail("strategy", attempt_id) + "; " + note)
         with db.connect() as con:
             con.execute("UPDATE attempt SET status='analysed' WHERE attempt_id=%s", (attempt_id,))
             con.commit()

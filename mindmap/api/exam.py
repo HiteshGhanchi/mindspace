@@ -66,9 +66,10 @@ def sample_plan(con, cfg) -> dict | None:
     if not row:
         return None
     ch, k = row[0], cfg["duration_min"] / 60
-    review = 5 * k if ch["endgame"] == "review5" else 0
-    return {"section_order": ch["section_order"], "boxes_min": {s_: round(v * k, 2) for s_, v in ch["time_box_min"].items()},
-            "per_question_cap_min": round(ch["per_question_cap_min"] * k, 2), "review_min": round(review, 2),
+    review = round(5 * k, 2) if ch["endgame"] == "review5" else 0
+    boxes = {s_: round(v * k, 2) for s_, v in ch["time_box_min"].items()}
+    return {"section_order": ch["section_order"], "time_box_min": boxes, "boxes_min": boxes, "endgame": ch["endgame"],
+            "per_question_cap_min": round(ch["per_question_cap_min"] * k, 2), "review_min": review,
             "rules": ch["rules"], "note": "Sample plan: Aarav's GT4 plan scaled to this 5-minute test."}
 
 
