@@ -116,6 +116,23 @@ Run one live test as a new student (the 5-minute DM1 test), tick the coaching de
 | 13 | Token efficiency | How it works | tokens-vs-tests chart (naive vs Mindmap), ledger, cost per test |
 | 14 | Guards | `make guards` | five pytest guards pass |
 
+
+## Plan vs actual (the loop after a planned test)
+
+When a test had a plan (tick "coaching demo"), the analysis compares the plan with what you actually did, and shows it under
+**My feedback > Your plan vs what you did**: section order, time boxes, per-question cap (against your longest question), and enough
+time left for the final review. A part is judged against the 5-minute test's own numbers (boxes and cap are the GT4 plan scaled down).
+If an earlier insight action covered that part (`timebox`, `final_review`), the matching profile row's `action followed` is set too;
+actions are only judged by a LATER test than the one that gave them. The next plan then shows "Your plan for DM1: followed / not followed".
+
+A scripted run on the deployed system (recorded AI, no Claude spend, no demo code needed; about a minute):
+
+```bash
+ENV=cloud AWS_PROFILE=mindmap python -m scripts.plan_demo
+```
+It takes the right section order and stays in every box, but spends 45 to 70 s on the Maths questions against a 23 s cap, so the plan
+reads "not followed: per-question cap". The attempt stays in Neon under the student name "Plan demo".
+
 ## Check the live AI yourself (optional, costs a fraction of a cent)
 
 Needs the Anthropic key in SSM (cloud) and `AI_PROVIDER=claude AI_MODE=live`. The script builds the real ruling prompt for one question,
