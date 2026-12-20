@@ -37,6 +37,7 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
       MINIO_DEFAULT_BUCKETS: telemetry,photos
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"   # browser uploads from the web app (local dev)
     ports:
       - "9000:9000"
       - "9001:9001"

@@ -23,3 +23,6 @@ fixtures/raw/
 
 # generated placeholder photos (make seed regenerates them); real photos are committed
 photos/placeholder/
+
+web/node_modules/
+web/dist/

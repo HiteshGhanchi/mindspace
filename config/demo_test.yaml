@@ -1,0 +1,23 @@
+# The 5-minute demo test taken in the web app. Length and question count come from here.
+test_id: DM1
+name: Demo Test (5 min)
+duration_min: 5
+chunk_interval_s: 60        # production: 300
+sections: [Physics, Maths, Chemistry]
+questions:
+  - {id: Q1, section: Physics, concept: kinematics, type: MCQ, answer: B, difficulty: 2,
+     text: "A ball is thrown vertically upward at 20 m/s. Taking g = 10 m/s², what maximum height does it reach?",
+     options: {A: "10 m", B: "20 m", C: "30 m", D: "40 m"}}
+  - {id: Q2, section: Physics, concept: work_energy, type: numerical, answer: "50", difficulty: 1,
+     text: "A constant force of 10 N moves a body 5 m along the direction of the force. Work done, in joules?"}
+  - {id: Q3, section: Maths, concept: definite_integrals, type: MCQ, answer: B, difficulty: 4,
+     text: "Evaluate the integral of sin x / (sin x + cos x) from 0 to π/2.",
+     options: {A: "π/2", B: "π/4", C: "π/8", D: "1"}}
+  - {id: Q4, section: Maths, concept: integration_by_parts, type: MCQ, answer: A, difficulty: 3,
+     text: "Evaluate the integral of x eˣ from 0 to 1.",
+     options: {A: "1", B: "−1", C: "e − 1", D: "0"}}
+  - {id: Q5, section: Chemistry, concept: mole_concept, type: numerical, answer: "2", difficulty: 1,
+     text: "How many moles are there in 36 g of water (molar mass 18 g/mol)?"}
+  - {id: Q6, section: Chemistry, concept: periodic_trends, type: MCQ, answer: B, difficulty: 2,
+     text: "Which of these elements has the highest electronegativity?",
+     options: {A: "Cl", B: "F", C: "Br", D: "I"}}

@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: install ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: api web web-install install ui tokens guards strategy fixtures-strategy strategy-show profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -86,6 +86,15 @@ guards:        ## the five non-negotiable pytest guards
 
 ui:            ## read-only UI on http://127.0.0.1:8000
 	$(PY) -m uvicorn mindmap.api.app:app --port 8000
+
+api:           ## exam API + read-only UI on :8000 (also pumps uploaded chunks into Postgres)
+	$(PY) -m uvicorn mindmap.api.app:app --port 8000
+
+web-install:   ## npm install for the exam web app
+	cd web && npm install
+
+web:           ## exam web app on http://127.0.0.1:5173
+	cd web && npm run dev
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, model_validator
 EventType = Literal[
     "attempt_started", "attempt_submitted", "question_entered", "question_left", "answer_set",
     "answer_cleared", "marked_for_review", "unmarked", "app_backgrounded", "app_foregrounded",
-    "connection_lost", "connection_restored",
+    "connection_lost", "connection_restored", "strategy_nudge_shown", "strategy_nudge_followed",
 ]
 
 

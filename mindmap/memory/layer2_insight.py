@@ -217,6 +217,8 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
                                   "WHERE a.attempt_id = ANY(%s) AND NOT s.is_background ORDER BY 1", (attempt_ids,)).fetchall():
             cols = ["totals", "sections", "concepts", "diagnoses", "time_sinks", "behaviour", "wrong_items"]
             row = con.execute(f"SELECT {', '.join(cols)} FROM test_summary WHERE attempt_id=%s", (a,)).fetchone()
+            if row is None:                      # attempt not analysed yet (e.g. a web-exam attempt)
+                continue
             summ = dict(zip(cols, row))
             prev = con.execute(
                 """SELECT i.headline FROM test_insight i JOIN attempt x USING (attempt_id) JOIN test t ON t.test_id=x.test_id

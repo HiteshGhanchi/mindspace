@@ -4,18 +4,25 @@
 """
 from __future__ import annotations
 
+import os
+import threading
+import time
+
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from mindmap.api import queries as Q
+from mindmap.api import exam, queries as Q
 from mindmap.common.settings import ROOT
 
 app = FastAPI(title="Student Mindmap (read-only)")
 templates = Jinja2Templates(directory=str(ROOT / "ui" / "templates"))
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("WEB_ORIGINS", "*").split(","), allow_methods=["GET", "POST"], allow_headers=["*"])
+app.include_router(exam.router)
 app.mount("/static", StaticFiles(directory=str(ROOT / "ui" / "static")), name="static")
 
 
@@ -110,3 +117,21 @@ def api_strategy(student_id: str, test_id: str):
 @app.get("/api/system")
 def api_system():
     return jsonable_encoder(Q.system_page())
+
+
+def _pump_loop() -> None:
+    """Local stand-in for the S3 notification + queue worker: moves uploaded chunks into Postgres every 2 s."""
+    from mindmap.ingestion import event_writer, notifier
+    while True:
+        try:
+            notifier.poll()
+            event_writer.drain(max_idle_polls=1)
+        except Exception as exc:                       # keep the loop alive; the demo panel shows the gap
+            print("pump error:", exc)
+        time.sleep(2)
+
+
+@app.on_event("startup")
+def start_pump() -> None:
+    if os.getenv("PUMP", "1") == "1":
+        threading.Thread(target=_pump_loop, daemon=True).start()

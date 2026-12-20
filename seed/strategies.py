@@ -40,7 +40,7 @@ def why_lines(prep: dict, plan: dict, cap: float) -> list[str]:
 
 def main(test: str = "GT4") -> None:
     with db.connect() as con:
-        for (sid,) in con.execute("SELECT student_id FROM student WHERE NOT is_background ORDER BY 1").fetchall():
+        for (sid,) in con.execute("SELECT student_id FROM student WHERE NOT is_background AND student_id IN (SELECT student_id FROM profile_snapshot) ORDER BY 1").fetchall():
             prep = R.prepare(con, sid, test)
             cands = prep["cands"]
             pick = cands[1] if sid == "s_3110" else cands[0]

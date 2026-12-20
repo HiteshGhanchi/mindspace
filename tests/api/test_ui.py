@@ -7,6 +7,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 from mindmap.api.app import app  # noqa: E402
 
 
+EXAM_POSTS = {"/api/exam/start", "/v1/upload-link"}     # the exam app's only write endpoints
+
+
 @pytest.fixture(scope="module")
 def client():
     import psycopg
@@ -24,7 +27,7 @@ def client():
 def test_every_route_is_get_only():
     for r in app.routes:
         methods = getattr(r, "methods", None)
-        if methods:
+        if methods and r.path not in EXAM_POSTS:
             assert methods <= {"GET", "HEAD"}, (r.path, methods)
 
 
