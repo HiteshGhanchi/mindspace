@@ -338,4 +338,3 @@ mindmap/orchestrator  stage runner, bundles   mindmap/api + ui/  read-only UI   
 fixtures/  recorded AI replies   photos/  real and placeholder   tests/  mirrors mindmap/
 ```
 
-MIT licensed.
