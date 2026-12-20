@@ -209,7 +209,7 @@ These are worth settling before building the full system; the prototype follows 
 
 ## Architecture
 
-The design's architecture diagram is in Eraser: **[Student Mindmap architecture on Eraser](https://app.eraser.io/workspace/Cj8s1Y1z0kkw9RTk84QT)** (a private workspace link: it needs an Eraser login with access). The two diagrams below are a remake in Mermaid so they render here on GitHub; they were drawn from the written design in `docs/` (the Eraser file itself could not be opened to copy from), so compare them with the Eraser version if they differ. How the prototype maps onto them is in [docs/architecture-mapping.md](docs/architecture-mapping.md), which also has a diagram of the prototype's own data flow.
+The design's architecture diagram is in Eraser: **[Student Mindmap architecture on Eraser](https://app.eraser.io/workspace/Cj8s1Y1z0kkw9RTk84QT)** (a private workspace link: it needs an Eraser login with access). The first two diagrams below are a remake in Mermaid so they render here on GitHub; they were drawn from the written design in `docs/` (the Eraser file itself could not be opened to copy from), so compare them with the Eraser version if they differ. How the prototype maps onto them is in [docs/architecture-mapping.md](docs/architecture-mapping.md), which also has a diagram of the prototype's own data flow. Diagram 3 shows what is actually deployed.
 
 #### Diagram 1 · The pipeline: 9 steps, only 3 call an AI
 
@@ -309,6 +309,64 @@ Amber boxes are the only AI calls. Purple hexagons are the controllers: Argo dec
 | `orchestrator/run.py` + `stages.py` | Argo Workflow (ordered stages, barriers) |
 | MinIO / ElasticMQ / Redis | S3 / SQS / ElastiCache |
 | `AI_MODE=batch` / `live` | Case A (batch, 50% price) / Case B (on-demand, rate limited) |
+
+#### Diagram 3 · What is actually deployed (the latest approach, live now)
+
+This is the running system, not the design: the same pipeline as Diagram 1, on real AWS services, Neon and Cloudflare Pages. Solid arrows are the exam path, dashed arrows are the analysis path.
+
+```mermaid
+flowchart LR
+  classDef ai fill:#fde68a,stroke:#b45309,color:#1f2933,stroke-width:2px
+  classDef run fill:#e6f4f1,stroke:#0f766e,color:#1f2933
+  classDef store fill:#eef2f7,stroke:#52606d,color:#1f2933
+  classDef ctl fill:#ede9fe,stroke:#6d28d9,color:#1f2933
+
+  subgraph BR["Student's browser"]
+    WEB["Web app (Vite)<br/>Cloudflare Pages<br/>exam, telemetry panel,<br/>feedback, plan, how it works"]:::run
+  end
+
+  subgraph AWS["AWS ap-south-1 (no VPC, no NAT)"]
+    APIGW["API Gateway HTTP API<br/>10 req/s throttle"]:::ctl
+    API["Lambda mindmap-api<br/>FastAPI + Mangum<br/>upload links, start, analyse,<br/>read endpoints"]:::run
+    S3T[("S3 telemetry<br/>5-min gzip chunks")]:::store
+    S3P[("S3 photos")]:::store
+    QC["SQS chunk queue + DLQ"]:::ctl
+    QP["SQS photo queue + DLQ"]:::ctl
+    EW["Lambda event-writer<br/>idempotent, cap 5"]:::run
+    PI["Lambda photo-intake<br/>blur and duplicate check, cap 3"]:::run
+    SFN["Step Functions<br/>mindmap-pipeline<br/>Map bundles of 100<br/>barriers at S2 and S5"]:::ctl
+    ST["Lambda mindmap-stage<br/>S1 to S6, summary,<br/>insight, profile, strategy"]:::run
+    SSM["SSM Parameter Store<br/>DB URL, Anthropic key,<br/>demo code"]:::store
+  end
+
+  NEON[("Neon Postgres<br/>32 tables, the record<br/>plus cache, locks, rate limits")]:::store
+
+  subgraph AIB["AI provider layer (server side only)"]
+    GUARD["Budget guard<br/>$0.25 a day, per-visitor limits,<br/>token ledger"]:::ctl
+    HAIKU["Claude Haiku 5.5<br/>ruling, insight, plan"]:::ai
+    SONNET["Claude Sonnet 5.5<br/>retry only"]:::ai
+    REC["Recorded replies<br/>fallback"]:::store
+  end
+
+  WEB -->|"1 upload link, start, analyse"| APIGW --> API
+  WEB ==>|"2 presigned PUT"| S3T
+  WEB ==>|"2 presigned PUT"| S3P
+  S3T -->|"ObjectCreated"| QC --> EW --> NEON
+  S3P -->|"ObjectCreated"| QP --> PI --> NEON
+  API -->|"analyse: start execution"| SFN
+  SFN -.-> ST
+  ST -.-> NEON
+  ST -.-> GUARD
+  GUARD --> HAIKU
+  HAIKU -. "invalid or low confidence" .-> SONNET
+  GUARD -. "over budget or error" .-> REC
+  API -->|"read: feedback, profile, plan"| NEON
+  SSM -. "read at cold start" .-> API
+  SSM -.-> ST
+  WEB -->|"3 progress polling"| APIGW
+```
+
+How a reviewer's attempt flows: (1) the browser asks the API for upload links and sends 5-minute telemetry chunks and photos **straight to S3**, so exam traffic never touches a server; (2) S3 events feed SQS, and the two worker Lambdas write idempotently to Neon; (3) "Close upload window and analyse" starts one Step Functions execution, whose stage Lambda runs S1 to S6, the summary, insight, profile and strategy, calling Claude only for the three AI stages through the budget guard; (4) the browser polls the progress endpoint and then reads the feedback and plan from the read API. Secrets stay in SSM and never reach the browser.
 
 ## Data and memory schema (details: [docs/schema.md](docs/schema.md))
 

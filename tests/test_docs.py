@@ -72,7 +72,7 @@ def test_architecture_doc_lists_every_stage():
 
 
 def test_readme_has_both_architecture_diagrams_and_the_eraser_link():
-    assert README.count("```mermaid") == 2
+    assert README.count("```mermaid") == 3
     assert "app.eraser.io/workspace/Cj8s1Y1z0kkw9RTk84QT" in README
     for needle in ("S4 question ruling", "Argo Workflows", "KEDA", "Bedrock", "Upload-link API", "Layer 3 profile"):
         assert needle in README, needle
