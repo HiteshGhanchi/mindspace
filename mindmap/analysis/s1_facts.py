@@ -35,7 +35,8 @@ def compute_facts(events: list[dict], keys: dict[str, str]) -> list[dict]:
             if open_q == q:
                 close(t)
         elif typ == "answer_set" and q in st:
-            ans, s = str(e["payload"]["answer"]), st[q]
+            pl = e["payload"]
+            ans, s = str(pl["answer"] if "answer" in pl else pl["value"]), st[q]
             if s["first"] is None:
                 s["first"] = ans
             if s["cur"] is not None and ans != s["cur"]:

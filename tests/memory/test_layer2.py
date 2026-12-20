@@ -175,7 +175,7 @@ def con():
 
 
 def test_all_stored_insights_are_verified_and_under_budget(con):
-    rows = con.execute("SELECT attempt_id, verified, prompt_tokens, source, checks FROM test_insight").fetchall()
+    rows = con.execute("SELECT attempt_id, verified, prompt_tokens, source, checks FROM test_insight WHERE attempt_id NOT LIKE 'att_new_%%'").fetchall()
     assert len(rows) == 12
     for a, ver, ptok, src, checks in rows:
         assert ver and all(c["ok"] for c in checks), a

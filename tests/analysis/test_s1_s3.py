@@ -91,3 +91,9 @@ def test_s1_matches_simulator_ground_truth(con):
             assert rows[q] == (tr["time_s"], want), (aid, q, rows[q], tr)
             checked += 1
     assert checked > 250
+
+
+def test_web_app_answer_payload_value_and_prev_is_understood():
+    f = facts([ev("question_entered", "Q1", 0), ev("answer_set", "Q1", 3, value="A"),
+               ev("answer_set", "Q1", 6, value="D", prev="A"), ev("question_left", "Q1", 9)])
+    assert f["Q1"]["status"] == "wrong" and f["Q1"]["answer_changes"] == 1 and f["Q1"]["change_direction"] == "right_to_wrong"

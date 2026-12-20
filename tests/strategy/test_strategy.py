@@ -186,7 +186,7 @@ def con():
 
 
 def test_stored_plans_are_valid_and_under_budget(con):
-    rows = con.execute("SELECT student_id, prompt_tokens, validation, source, used_fallback FROM strategy_plan").fetchall()
+    rows = con.execute("SELECT student_id, prompt_tokens, validation, source, used_fallback FROM strategy_plan WHERE student_id NOT LIKE 's_new_%%' AND source<>'sample'").fetchall()
     assert len(rows) == 3
     for sid, ptok, val, src, fb in rows:
         assert ptok <= rules()["tokens"]["prompt_budget"], (sid, ptok)

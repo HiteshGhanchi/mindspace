@@ -13,7 +13,7 @@ make api                     # terminal 1: API on http://127.0.0.1:8000 (also mo
 make web                     # terminal 2: exam app on http://127.0.0.1:5173
 ```
 
-Open http://127.0.0.1:5173, click **Start the test**. The test is `config/demo_test.yaml`: 5 minutes, 6 questions
+Open http://127.0.0.1:5173, enter the access code (`demo`; set `DEMO_CODE` in `.env`, run the API with it exported), then choose **Take a test as a new student**. The test is `config/demo_test.yaml`: 5 minutes, 6 questions
 (2 Physics, 2 Maths, 2 Chemistry). Chunks upload every `chunk_interval_s` seconds (60 here, 300 in production) and at submit.
 
 ## The live telemetry panel (open by default, bottom of the page)
@@ -80,8 +80,23 @@ What to verify:
 3. Each event is written to IndexedDB before it is uploaded, so closing the tab does not lose unsent events from the device log.
 4. A chunk re-sent by mistake changes nothing (the server ignores a duplicate `(attempt, chunk_no)`; see `make guards`).
 
-## What is built and what is not yet (this slice)
-Built: exam screen (section tabs, palette with answered/marked/visited colours, timer, next/previous, mark, clear, MCQ and numerical), event capture,
-IndexedDB log, gzip chunk uploader with retry and backoff, 3-tab telemetry panel, mobile layout.
-Not yet: rough-work photo screen, analysis progress view, feedback page, next-exam page and in-exam coaching, cloud deployment (AWS, Neon, Vercel),
-access code and AI provider switch. These follow in the milestones of the deploy plan.
+## The whole journey in the web app (all pages are built)
+
+| Step | Page | What to look at |
+|---|---|---|
+| 1 | Access code | wrong code is refused; the code is also required by the server to start an analysis |
+| 2 | Home | "Take a test as a new student" (optionally with the in-exam coaching demo) or "Explore an existing student" |
+| 3 | Exam | the events above; with coaching ticked: a bar per section (time used vs the plan's box) and a nudge once a question passes the per-question cap, logged as `strategy_nudge_shown` / `strategy_nudge_followed` |
+| 4 | Rough work | up to 4 photos per question; turned upright, resized to 1008x1344, blur/blank check with "Retake?", upload, then the server's intake verdict (quality ok / duplicate / rejected) |
+| 5 | Progress | "Close upload window and analyse": each stage turns green with counts (for example "S3 triage: 4 questions picked for AI") |
+| 6 | Feedback | section table, time sinks (click a question for its card: AI ruling, labels, photos), conceptual mistakes, insight and actions, "over time" strip with status chips and "last fix tried" |
+| 7 | Next exam | section order cards, time-box bar vs what you actually spent, rules with the personal reason, watch-for tips, what changed, candidate plans, and the exact prompt with its token count and code checks |
+| 8 | How it works | token ledger, the three exact prompts, tokens-vs-tests chart, cost per test |
+| - | Explore students | Aarav, Diya, Kabir: feedback for GT1, GT2, HW1, GT3, profile timeline, GT4 plan |
+
+## Honest limits of this slice
+* **Everything runs on the local stand-ins** (Docker Postgres, MinIO, ElasticMQ, a thread that moves chunks and photos into Postgres every 2 s). Nothing is deployed to AWS, Neon or Vercel yet.
+* **No AI provider is connected for new attempts.** The pipeline runs in recorded mode and a new attempt has no recorded replies, so for your own attempt the AI ruling stage reports "no AI reply available" (cards use facts only) and the insight and the plan are written by the code template. The seeded students show the recorded (synthesised) model replies. The Claude / Gemini provider switch is the next milestone.
+* **The class baseline for the 5-minute demo test is seeded** from the Grand Test 3 numbers of questions with the same concept; the full tests use the real simulated class.
+* **Photos upload with a pre-signed PUT** (the design says POST); the key, size and type checks are the same.
+* **The plan-vs-actual loop** after the demo test is not wired for the in-exam sample plan yet; the nudge events are logged for it.

@@ -121,11 +121,13 @@ def api_system():
 
 def _pump_loop() -> None:
     """Local stand-in for the S3 notification + queue worker: moves uploaded chunks into Postgres every 2 s."""
-    from mindmap.ingestion import event_writer, notifier
+    from mindmap.ingestion import event_writer, notifier, photo_intake
     while True:
         try:
             notifier.poll()
             event_writer.drain(max_idle_polls=1)
+            notifier.poll("photos")
+            photo_intake.drain(max_idle_polls=1)
         except Exception as exc:                       # keep the loop alive; the demo panel shows the gap
             print("pump error:", exc)
         time.sleep(2)

@@ -49,3 +49,26 @@ def test_start_creates_attempt_and_server_view_is_empty(client):
     link = client.post("/v1/upload-link", json={"attempt_id": s["attempt_id"], "seq_from": 1, "seq_to": 3}).json()
     assert link["key"].endswith("/DM1/%s/1-3.json.gz" % s["attempt_id"]) and link["url"].startswith("http")
     assert client.get("/api/exam/nope/server").status_code == 404
+
+
+def test_access_code_gates_analysis_and_auth(client, monkeypatch):
+    monkeypatch.setenv("DEMO_CODE", "sesame")
+    assert client.post("/api/auth", json={"code": "no"}).status_code == 401
+    assert client.post("/api/auth", json={"code": "sesame"}).json()["ok"]
+    s = client.post("/api/exam/start", json={"name": "T"}).json()
+    assert client.post(f"/api/exam/{s['attempt_id']}/analyse").status_code == 401           # no code
+    r = client.post(f"/api/exam/{s['attempt_id']}/analyse", headers={"x-demo-code": "sesame"})
+    assert r.status_code == 409                                                              # code ok, but not submitted yet
+
+
+def test_coach_plan_is_scaled_to_the_test_length(client):
+    s = client.post("/api/exam/start", json={"name": "T", "coach": True}).json()
+    p = s["plan"]
+    assert p and sum(p["boxes_min"].values()) + p["review_min"] <= 5.01 and p["per_question_cap_min"] < 1
+    assert client.get(f"/api/exam/{s['attempt_id']}/plan").json()["plan"]["section_order"] == p["section_order"]
+    assert client.post("/api/exam/start", json={"name": "T"}).json()["plan"] is None
+
+
+def test_explore_list_excludes_reviewer_students(client):
+    ids = [x["student_id"] for x in client.get("/api/students").json()["students"]]
+    assert ids == ["s_1042", "s_2077", "s_3110"]

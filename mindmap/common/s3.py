@@ -42,3 +42,8 @@ def delete_prefix(prefix: str, bucket: str | None = None) -> int:
     for o in objs:
         client().delete_object(Bucket=bucket or settings().s3_bucket_telemetry, Key=o["Key"])
     return len(objs)
+
+
+def presign_get(key: str, bucket: str | None = None, expires: int = 900) -> str:
+    return client().generate_presigned_url(
+        "get_object", Params={"Bucket": bucket or settings().s3_bucket_telemetry, "Key": key}, ExpiresIn=expires)

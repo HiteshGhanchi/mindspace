@@ -27,9 +27,11 @@ export class Panel {
     ['event', 'uploads'].forEach((n) => tel.addEventListener(n, () => this.draw()));
     tel.addEventListener('tick', () => this.status());
     this.poll();
-    setInterval(() => this.poll(), 3000);
+    this.pollTimer = setInterval(() => this.poll(), 3000);
     this.draw();
   }
+
+  stop() { clearInterval(this.pollTimer); }
 
   async poll() {
     try { this.server = await serverView(this.tel.attempt_id); this.err = null; } catch (e) { this.err = e.message; }

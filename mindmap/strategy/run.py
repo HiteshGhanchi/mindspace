@@ -46,13 +46,15 @@ def template_why(prep: dict) -> list[str]:
     return lines
 
 
-def run(test_id: str, force: bool = False, client=None) -> list[dict]:
+def run(test_id: str, force: bool = False, client=None, students: list[str] | None = None) -> list[dict]:
     ai = rules()["ai"]
     client, version = client or get_client(), ai["prompt_versions"]["strategy"]
     main_model, retry_model = settings().ai_model_main, settings().ai_model_retry
     results = []
     with db.connect() as con:
         for (sid,) in con.execute("SELECT student_id FROM student WHERE NOT is_background AND student_id IN (SELECT student_id FROM profile_snapshot) ORDER BY 1").fetchall():
+            if students is not None and sid not in students:
+                continue
             prep = prepare(con, sid, test_id)
             system, user, cands = prep["system"], prep["user"], prep["cands"]
             n_tok = tokens.count_text(system) + tokens.count_text(user)
