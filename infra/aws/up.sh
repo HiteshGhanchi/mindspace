@@ -13,7 +13,8 @@ for b in $BUCKETS; do
   days=30; case $b in *-batch) days=7;; esac
   aws s3api put-bucket-lifecycle-configuration --bucket "$b" --lifecycle-configuration "{\"Rules\":[{\"ID\":\"expire\",\"Status\":\"Enabled\",\"Filter\":{},\"Expiration\":{\"Days\":$days},\"AbortIncompleteMultipartUpload\":{\"DaysAfterInitiation\":1}}]}"
   case $b in *-telemetry|*-photos)
-    aws s3api put-bucket-cors --bucket "$b" --cors-configuration '{"CORSRules":[{"AllowedOrigins":["http://localhost:5173","http://127.0.0.1:5173"],"AllowedMethods":["PUT","POST","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3000}]}';; esac
+    origins=$(python3 -c "import json,sys; print(json.dumps(sys.argv[1].split(',')))" "$WEB_ORIGINS")
+    aws s3api put-bucket-cors --bucket "$b" --cors-configuration "{\"CORSRules\":[{\"AllowedOrigins\":$origins,\"AllowedMethods\":[\"PUT\",\"POST\",\"GET\",\"HEAD\"],\"AllowedHeaders\":[\"*\"],\"ExposeHeaders\":[\"ETag\"],\"MaxAgeSeconds\":3000}]}";; esac
 done
 
 echo "== SQS"

@@ -8,6 +8,8 @@ export AWS_PAGER=""
 EXPECTED_ACCOUNT=200184258798
 BUDGET_EMAIL=${BUDGET_EMAIL:-hiteshghanchi87@gmail.com}
 BUDGET_USD=10
+# Browser origins allowed by CORS (API and S3 uploads). Add the Pages URL once the project exists.
+WEB_ORIGINS=${WEB_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,https://student-mindmap.pages.dev}
 PREFIX=mindmap
 TAGS_S3='TagSet=[{Key=project,Value=student-mindmap}]'
 

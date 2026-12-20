@@ -90,6 +90,9 @@ ui:            ## read-only UI on http://127.0.0.1:8000
 api:           ## exam API + read-only UI on :8000 (also pumps uploaded chunks into Postgres)
 	$(PY) -m uvicorn mindmap.api.app:app --port 8000
 
+web-deploy:    ## build the web app for the deployed API and publish to Cloudflare Pages (needs: npx -y wrangler@3 login)
+	infra/cloudflare/deploy.sh
+
 web-install:   ## npm install for the exam web app
 	cd web && npm install
 

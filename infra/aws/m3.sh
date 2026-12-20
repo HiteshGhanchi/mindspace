@@ -4,7 +4,6 @@
 cd "$(dirname "$0")/../.."
 FN_STAGE=$PREFIX-stage; FN_API=$PREFIX-api; FN_EW=$PREFIX-event-writer; FN_PI=$PREFIX-photo-intake; ROLE=$PREFIX-lambda-role
 TEL=$PREFIX-$ACCOUNT-telemetry; PHO=$PREFIX-$ACCOUNT-photos; ART=$PREFIX-$ACCOUNT-batch
-WEB_ORIGINS=${WEB_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
 qarn() { aws sqs get-queue-attributes --queue-url "$(aws sqs get-queue-url --queue-name "$1" --query QueueUrl --output text)" --attribute-names QueueArn --query Attributes.QueueArn --output text; }
 
 echo "== build"; infra/aws/build_lambda.sh | tail -1
