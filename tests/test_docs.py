@@ -17,7 +17,7 @@ def migration_tables() -> set[str]:
 
 def test_every_table_is_in_schema_doc_and_readme():
     tables = migration_tables()
-    assert len(tables) == 28
+    assert len(tables) == 31
     for t in tables:
         assert f"`{t}`" in SCHEMA, f"{t} missing from docs/schema.md"
         assert f"`{t}`" in README, f"{t} missing from README"

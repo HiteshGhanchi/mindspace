@@ -8,7 +8,6 @@ from __future__ import annotations
 import threading
 import time
 
-import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -75,7 +74,8 @@ def photo_links(req: PhotoLinksRequest) -> dict:
     return {"links": links, "expires_in": 900}
 
 
-def start_in_thread(port: int = 8001) -> uvicorn.Server:
+def start_in_thread(port: int = 8001):
+    import uvicorn                      # local server only; not packaged for Lambda
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     while not server.started:

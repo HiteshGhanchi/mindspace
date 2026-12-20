@@ -6,7 +6,7 @@ from pathlib import Path
 
 import psycopg
 
-from mindmap.common.settings import settings
+from mindmap.common import db
 
 OUT = Path(__file__).resolve().parent / "out"
 
@@ -14,7 +14,7 @@ OUT = Path(__file__).resolve().parent / "out"
 def main() -> None:
     ref = json.loads((OUT / "reference.json").read_text())
     tenant_id = ref["tenant"]["tenant_id"]
-    with psycopg.connect(settings().database_url) as con, con.cursor() as cur:
+    with db.connect() as con, con.cursor() as cur:
         cur.execute("TRUNCATE tenant CASCADE")
         cur.execute("TRUNCATE ai_cache, token_ledger")      # a reseed starts the AI cache and ledger from zero
         cur.execute("INSERT INTO tenant VALUES (%s, %s)", (tenant_id, ref["tenant"]["name"]))

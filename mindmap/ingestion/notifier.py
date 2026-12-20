@@ -6,7 +6,7 @@ second message, exactly like a real S3 event would. The writer must therefore be
 """
 from __future__ import annotations
 
-from mindmap.common import queue, redis, s3
+from mindmap.common import kv, queue, s3
 from mindmap.common.settings import settings
 
 SEEN = "notified:telemetry"
@@ -18,8 +18,7 @@ def poll(kind: str = "chunks") -> int:
     cfg = settings()
     bucket, queue_name, seen_key = ((cfg.s3_bucket_telemetry, cfg.sqs_chunk_queue, SEEN) if kind == "chunks"
                                     else (cfg.s3_bucket_photos, cfg.sqs_photo_queue, SEEN_PHOTOS))
-    r = redis.client()
-    seen = r.hgetall(seen_key)
+    seen = kv.get_all(seen_key)
     msgs, marks = [], {}
     for o in s3.list_objects(bucket=bucket):
         mark = f"{o['LastModified'].isoformat()}|{o['ETag']}"
@@ -28,5 +27,5 @@ def poll(kind: str = "chunks") -> int:
             marks[o["Key"]] = mark
     if msgs:
         queue.send_batch(queue_name, msgs)
-        r.hset(seen_key, mapping=marks)
+        kv.set_many(seen_key, marks)
     return len(msgs)

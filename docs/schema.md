@@ -1,6 +1,6 @@
 # Data and memory schema
 
-28 tables in Postgres 16, created by `db/migrations/001..010_*.sql` (all idempotent: `make migrate`).
+31 tables in Postgres 16, created by `db/migrations/001..013_*.sql` (all idempotent: `make migrate`).
 Questions and approaches are keyed `(test_id, id)` so the literal ids `Q14` and `Q14_A1` repeat in every test.
 
 ## The memory layers
@@ -61,6 +61,9 @@ A prompt only ever sees one layer step up from the data it needs.
 | `ai_cache` | Every AI output keyed by `(subject, prompt_type, input_hash, prompt_version)`; a re-run is all hits. |
 | `token_ledger` | One row per model call and per cache hit: prompt type, model, mode, input/output tokens, cost. |
 | `analysis_progress` | Per-attempt stage status shown on the progress page (plays a Step Functions execution view) for the web reviewer's own attempt. |
+| `kv_seen` | Cloud mode only: which S3 objects the notifier already announced (Redis hash locally). |
+| `ai_lock` | Cloud mode only: per-key lock with expiry so two workers never pay for the same AI call (Redis SET NX locally). |
+| `rate_bucket` | Cloud mode only: token bucket for live AI calls (Redis Lua script locally). |
 | `stage_run` | Orchestrator bookkeeping (plays Argo workflow status): one row per bundle per stage; makes runs resumable. |
 
 ## Repair fields and statuses (Layer 3)

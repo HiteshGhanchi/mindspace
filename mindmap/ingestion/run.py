@@ -16,7 +16,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from mindmap.common import db, queue, redis, s3
+from mindmap.common import db, kv, queue, s3
 from mindmap.common.logging import get_logger
 from mindmap.common.settings import settings
 from mindmap.ingestion import event_writer, notifier, upload_api
@@ -54,15 +54,12 @@ def reset(attempt_ids: list[str] | None = None) -> None:
         con.execute("UPDATE attempt SET status='in_progress', started_at=NULL, submitted_at=NULL "
                     "WHERE attempt_id = ANY(%s)", (ids,))
         con.commit()
-    r = redis.client()
     for a in ids:
         t, ts = meta[a]
         prefix = f"t{t}/{ts}/{a}/"
         s3.delete_prefix(prefix)
-        stale = [k for k in r.hkeys(notifier.SEEN) if k.startswith(prefix)]
-        if stale:
-            r.hdel(notifier.SEEN, *stale)
-    for q in (settings().sqs_chunk_queue, "chunk-dlq"):
+        kv.delete_prefix(notifier.SEEN, prefix)
+    for q in (settings().sqs_chunk_queue, settings().sqs_chunk_dlq):
         queue.purge(q)
 
 
@@ -97,7 +94,7 @@ def ingest(attempt_ids: list[str], uploader, show: bool = False) -> dict[str, li
 
 def pump() -> dict:
     n = notifier.poll()
-    stats = event_writer.drain()
+    stats = event_writer.drain(workers=8 if settings().env == "cloud" else 1)
     stats["notified"] = n
     return stats
 
@@ -167,12 +164,11 @@ def ingest_all() -> None:
     ingest(personas, ApiUploader())
     direct = DirectUploader()
     tests = sorted({ts for _, (_, ts) in meta.items() if ts != "GT4"})
-    n = 0
-    for tid in tests:
-        for a, evs in class_events(tid).items():
-            t, _ = meta[a]
-            Device(a, t, tid, direct).run(evs)
-            n += 1
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(a, meta[a][0], tid, evs) for tid in tests for a, evs in class_events(tid).items()]
+    with ThreadPoolExecutor(max_workers=16) as pool:                     # many small PUTs: latency-bound, so run them in parallel
+        list(pool.map(lambda j: Device(j[0], j[1], j[2], direct).run(j[3]), jobs))
+    n = len(jobs)
     print(f"class attempts uploaded directly: {n}")
     print("writer:", pump())
     with db.connect() as con:
@@ -187,15 +183,12 @@ def reset_photos(attempt_ids: list[str] | None = None) -> None:
         ids = attempt_ids or list(meta)
         con.execute("DELETE FROM rough_work_ref WHERE attempt_id = ANY(%s)", (ids,))
         con.commit()
-    r = redis.client()
     for a in ids:
         t, ts = meta[a]
         prefix = f"t{t}/{ts}/{a}/"
         s3.delete_prefix(prefix, bucket=settings().s3_bucket_photos)
-        stale = [k for k in r.hkeys(notifier.SEEN_PHOTOS) if k.startswith(prefix)]
-        if stale:
-            r.hdel(notifier.SEEN_PHOTOS, *stale)
-    for q in (settings().sqs_photo_queue, "photo-dlq"):
+        kv.delete_prefix(notifier.SEEN_PHOTOS, prefix)
+    for q in (settings().sqs_photo_queue, settings().sqs_photo_dlq):
         queue.purge(q)
 
 
@@ -247,9 +240,9 @@ def photos_demo() -> None:
 
 
 def ingest_photos_all() -> None:
-    reset_photos()
-    server = upload_api.start_in_thread()
     by = manifest_for()
+    reset_photos(list(by))                      # only the attempts that have photos (12), not all 812
+    server = upload_api.start_in_thread()
     n = sum(upload_photos(a, files) for a, files in by.items())
     print(f"uploaded {n} photos for {len(by)} attempts;", photo_pump())
     with db.connect() as con:

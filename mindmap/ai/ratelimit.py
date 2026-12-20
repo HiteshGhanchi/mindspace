@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import time
 
-from mindmap.common import redis as redis_client
+from mindmap.common import db, redis as redis_client
+from mindmap.common.settings import use_redis
 
 LUA = """
 local key, rate, burst = KEYS[1], tonumber(ARGV[1]), tonumber(ARGV[2])
@@ -19,6 +20,37 @@ redis.call('HMSET', key, 'tokens', tokens, 'ts', now)
 redis.call('PEXPIRE', key, 60000)
 return wait
 """
+
+
+class PgTokenBucket:
+    """Same bucket in a Postgres row (cloud mode has no Redis). One transaction per acquire, row locked while it refills."""
+
+    def __init__(self, name: str, rate_per_s: float, burst: int):
+        self.name, self.rate, self.burst = name, rate_per_s, burst
+
+    def _try(self) -> int:
+        with db.connect() as con:
+            con.execute("INSERT INTO rate_bucket (name, tokens, ts) VALUES (%s,%s, now()) ON CONFLICT DO NOTHING", (self.name, self.burst))
+            tokens, el = con.execute("SELECT tokens, extract(epoch FROM now() - ts)::float8 FROM rate_bucket WHERE name=%s FOR UPDATE", (self.name,)).fetchone()
+            tokens, wait = min(self.burst, tokens + el * self.rate), 0
+            if tokens >= 1:
+                tokens -= 1
+            else:
+                wait = int((1 - tokens) / self.rate * 1000) + 1
+            con.execute("UPDATE rate_bucket SET tokens=%s, ts=now() WHERE name=%s", (tokens, self.name))
+            con.commit()
+        return wait
+
+    def acquire(self) -> float:
+        waited = 0.0
+        while (w := self._try()):
+            time.sleep(w / 1000)
+            waited += w / 1000
+        return waited
+
+
+def make_bucket(name: str, rate_per_s: float, burst: int):
+    return TokenBucket(name, rate_per_s, burst) if use_redis() else PgTokenBucket(name, rate_per_s, burst)
 
 
 class TokenBucket:

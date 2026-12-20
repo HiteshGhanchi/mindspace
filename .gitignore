@@ -26,3 +26,7 @@ photos/placeholder/
 
 web/node_modules/
 web/dist/
+
+.env.cloud
+dist/
+infra/aws/outputs.env

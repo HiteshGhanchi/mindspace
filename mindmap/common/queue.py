@@ -1,4 +1,4 @@
-"""SQS client (ElasticMQ locally, SQS in production)."""
+"""SQS client (ElasticMQ locally, SQS in the cloud)."""
 from __future__ import annotations
 
 import json
@@ -12,8 +12,10 @@ from .settings import settings
 @lru_cache(maxsize=1)
 def client():
     s = settings()
-    return boto3.client("sqs", endpoint_url=s.sqs_endpoint, region_name="us-east-1",
-                        aws_access_key_id="x", aws_secret_access_key="x")
+    if s.sqs_endpoint:                                   # ElasticMQ
+        return boto3.client("sqs", endpoint_url=s.sqs_endpoint, region_name="us-east-1",
+                            aws_access_key_id="x", aws_secret_access_key="x")
+    return boto3.client("sqs", region_name=s.aws_region)   # real SQS
 
 
 @lru_cache(maxsize=8)

@@ -9,7 +9,8 @@ import uuid
 
 from psycopg.types.json import Jsonb
 
-from mindmap.common import redis as redis_client
+from mindmap.common import db, redis as redis_client
+from mindmap.common.settings import use_redis
 
 
 def input_hash(*parts: str) -> str:
@@ -32,24 +33,41 @@ def put(con, subject: str, ptype: str, ihash: str, version: str, output: dict, m
                 (subject, ptype, ihash, version, Jsonb(output), model))
 
 
+def _lock_key(subject, ptype, ihash, version):
+    return f"aicache:lock:{subject}:{ptype}:{ihash}:{version}"
+
+
 class KeyLock:
-    """Per-key lock (Redis SET NX EX). try_lock() returns a token or None if someone else holds it."""
+    """Per-key lock. try_lock() returns a token or None if someone else holds it.
+    Redis SET NX EX locally; a Postgres row with an expiry in the cloud (no Redis there)."""
 
     def __init__(self, client=None, ttl_s: int = 120):
-        self.r, self.ttl = client or redis_client.client(), ttl_s
+        self.ttl = ttl_s
+        self.r = client if client is not None else (redis_client.client() if use_redis() else None)
 
-    @staticmethod
-    def _k(subject, ptype, ihash, version):
-        return f"aicache:lock:{subject}:{ptype}:{ihash}:{version}"
+    _k = staticmethod(_lock_key)
 
     def try_lock(self, subject, ptype, ihash, version) -> str | None:
-        token = uuid.uuid4().hex
-        return token if self.r.set(self._k(subject, ptype, ihash, version), token, nx=True, ex=self.ttl) else None
+        token, key = uuid.uuid4().hex, _lock_key(subject, ptype, ihash, version)
+        if self.r is not None:
+            return token if self.r.set(key, token, nx=True, ex=self.ttl) else None
+        with db.connect() as con:
+            row = con.execute(
+                "INSERT INTO ai_lock (key, token, expires_at) VALUES (%s,%s, now() + make_interval(secs => %s)) "
+                "ON CONFLICT (key) DO UPDATE SET token=EXCLUDED.token, expires_at=EXCLUDED.expires_at WHERE ai_lock.expires_at < now() "
+                "RETURNING token", (key, token, self.ttl)).fetchone()
+            con.commit()
+        return row[0] if row else None
 
     def release(self, subject, ptype, ihash, version, token: str) -> None:
-        k = self._k(subject, ptype, ihash, version)
-        if self.r.get(k) == token:
-            self.r.delete(k)
+        key = _lock_key(subject, ptype, ihash, version)
+        if self.r is not None:
+            if self.r.get(key) == token:
+                self.r.delete(key)
+            return
+        with db.connect() as con:
+            con.execute("DELETE FROM ai_lock WHERE key=%s AND token=%s", (key, token))
+            con.commit()
 
 
 def wait_for(con, subject, ptype, ihash, version, timeout_s: float = 30, poll_s: float = 0.25) -> dict | None:

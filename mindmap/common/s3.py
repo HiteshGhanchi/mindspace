@@ -1,19 +1,23 @@
 """S3 client (MinIO locally, S3 in production)."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import boto3
 from botocore.config import Config
 
 from .settings import settings
 
 
+@lru_cache(maxsize=1)
 def client():
+    """MinIO locally (explicit endpoint and keys); real S3 in the cloud (default credential chain: AWS_PROFILE or the Lambda role)."""
     s = settings()
-    return boto3.client(
-        "s3", endpoint_url=s.s3_endpoint, aws_access_key_id=s.s3_access_key,
-        aws_secret_access_key=s.s3_secret_key, region_name="us-east-1",
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
-    )
+    cfg = Config(signature_version="s3v4", max_pool_connections=32, s3={"addressing_style": "path" if s.s3_endpoint else "virtual"})
+    if s.s3_endpoint:
+        return boto3.client("s3", endpoint_url=s.s3_endpoint, aws_access_key_id=s.s3_access_key,
+                            aws_secret_access_key=s.s3_secret_key, region_name="us-east-1", config=cfg)
+    return boto3.client("s3", region_name=s.aws_region, config=cfg)
 
 
 def presign_put(key: str, bucket: str | None = None, expires: int = 900) -> str:

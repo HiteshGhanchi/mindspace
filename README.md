@@ -280,7 +280,7 @@ Amber boxes are the only AI calls. Purple hexagons are the controllers: Argo dec
 Raw: `attempt`, `telemetry_chunk`, `attempt_event`, `rough_work_ref`. Reference: `tenant`, `student`, `test`, `question`, `approach`.
 Layer 1: `question_fact`, `class_stat`, `triage`, `ai_ruling`, `class_approach`, `approach_timing`, `question_card`.
 Layer 2: `test_summary`, `test_insight`. Layer 3 (fixed 44 rows per student): `concept_state`, `skill_state`, `section_profile`,
-`behaviour_trait`, `profile_snapshot`. Strategy: `strategy_plan`. AI and ops: `ai_cache`, `token_ledger`, `stage_run`, `analysis_progress`.
+`behaviour_trait`, `profile_snapshot`. Strategy: `strategy_plan`. AI and ops: `ai_cache`, `token_ledger`, `stage_run`, `analysis_progress`, and the cloud-only `kv_seen`, `ai_lock`, `rate_bucket`.
 
 * Events -> 30 question cards -> ~1.2k tokens of summary lines -> a profile of 30 concepts + 5 skills + 3 sections + 6 traits.
 * Blending: `alpha = max(0.3, 1/(confidence+1))`; confidence halves every 60 days; tests are applied in order per student (out of order is refused).

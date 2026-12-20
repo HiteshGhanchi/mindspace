@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from mindmap.ai import tokens
-from mindmap.ai.ratelimit import TokenBucket
+from mindmap.ai.ratelimit import make_bucket
 from mindmap.common.settings import ROOT, rules, settings
 
 FIXTURES = ROOT / "fixtures"
@@ -121,7 +121,7 @@ class LiveClient:
             sdk = anthropic.Anthropic()
         rl = rules()["ai"]["rate_limit"]
         self.sdk = sdk
-        self.limiter = limiter or TokenBucket("anthropic-live", rl["requests_per_second"], rl["burst"])
+        self.limiter = limiter or make_bucket("anthropic-live", rl["requests_per_second"], rl["burst"])
         self.root = fixtures_root
 
     def complete_many(self, reqs: list[AIRequest]) -> dict:
