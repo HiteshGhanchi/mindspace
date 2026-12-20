@@ -1321,6 +1321,14 @@
  },
  {
   "attempt_id": "att_9014",
+  "question_id": "Q14",
+  "slot": 1,
+  "file": "real/q14_kings_property.jpg",
+  "is_real": true,
+  "note": "REAL. King's property on the Q14 integral exactly as in the stem (I = integral of f(a+b-x), add, 2I = pi/2, I = pi/4). Correct"
+ },
+ {
+  "attempt_id": "att_9014",
   "question_id": "Q16",
   "slot": 1,
   "file": "placeholder/att_9014/Q16_1.jpg",

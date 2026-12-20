@@ -100,7 +100,7 @@ APPROACHES = {
 Q14_STEMS = {  # king's property
     "GT1": ("Evaluate the integral of sin x / (sin x + cos x) from 0 to pi/2.", "B", ["pi/2", "pi/4", "pi/8", "1"]),
     "GT2": ("Evaluate the integral of x sin x / (1 + cos^2 x) from 0 to pi.", "C", ["pi^2/2", "pi^2", "pi^2/4", "pi/4"]),
-    "HW1": ("Evaluate the integral of sin^3 x / (sin^3 x + cos^3 x) from 0 to pi/2.", "A", ["pi/4", "pi/2", "1", "pi/3"]),
+    "HW1": ("Evaluate the integral of sin x / (sin x + cos x) from 0 to pi/2.", "A", ["pi/4", "pi/2", "1", "pi/3"]),
     "GT3": ("Evaluate the integral of ln(1 + tan x) from 0 to pi/4.", "A", ["(pi/8) ln 2", "(pi/4) ln 2", "ln 2", "pi/8"]),
     "GT4": ("Evaluate the integral of sqrt(sin x) / (sqrt(sin x) + sqrt(cos x)) from 0 to pi/2.", "B", ["pi/2", "pi/4", "1", "pi/8"]),
 }

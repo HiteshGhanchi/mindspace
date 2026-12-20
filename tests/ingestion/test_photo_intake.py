@@ -55,7 +55,7 @@ def test_phash_catches_recompressed_copy_but_not_a_different_page():
 
 def test_real_photos_pass_intake():
     files = sorted(REAL.glob("*.jpg"))
-    assert len(files) == 5
+    assert len(files) == 6
     for f in files:
         a = assess(f.read_bytes())
         assert (a["status"], a["quality"]) == ("accepted", "good"), f.name

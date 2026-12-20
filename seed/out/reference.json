@@ -2612,7 +2612,7 @@
    "answer_key": "A",
    "concept": "definite_integrals",
    "difficulty": 4,
-   "stem": "Evaluate the integral of sin^3 x / (sin^3 x + cos^3 x) from 0 to pi/2. (A) pi/4 (B) pi/2 (C) 1 (D) pi/3",
+   "stem": "Evaluate the integral of sin x / (sin x + cos x) from 0 to pi/2. (A) pi/4 (B) pi/2 (C) 1 (D) pi/3",
    "approaches": [
     {
      "approach_id": "Q14_A1",

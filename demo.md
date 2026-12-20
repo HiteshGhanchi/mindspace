@@ -94,6 +94,44 @@ What to verify:
 | 8 | How it works | token ledger, the three exact prompts, tokens-vs-tests chart, cost per test |
 | - | Explore students | Aarav, Diya, Kabir: feedback for GT1, GT2, HW1, GT3, profile timeline, GT4 plan |
 
+
+## Coverage checklist: do each row once and you have seen everything
+
+Run one live test as a new student (the 5-minute DM1 test), tick the coaching demo, and follow the rows in order.
+
+| # | Feature | What to do | Where you see it |
+|---|---|---|---|
+| 1 | Access code | enter a wrong code, then the right one | gate page |
+| 2 | All 12 telemetry events | the click-through script above (answers, change one, mark, clear, offline/online, switch tab, submit) | Live telemetry > On device |
+| 3 | Chunk upload to S3 with offline retry | go offline for 10 s, then online | Uploads tab: "offline, will retry", then a chunk line with its S3 key |
+| 4 | Server received the same events | wait for a chunk | Server tab: `device N · server N` |
+| 5 | Duplicate chunk ignored | `python -m scripts.cloud_check` (cloud) or `make guards` | log line `duplicate_chunk`, event count unchanged |
+| 6 | In-exam coaching | tick "coaching demo", stay on one question about 25 s | bar per section; the nudge; "Mark and move" logs `strategy_nudge_followed` |
+| 7 | Rough-work photos | upload `photos/real/q14_kings_property.jpg` for **Q3** (it is the Q3 integral solved by king's property); add a blank or blurry shot for another question | per-photo status: uploaded / quality ok / blank: "Retake?" |
+| 8 | Duplicate photo | upload the same photo a second time for Q3 | status: duplicate |
+| 9 | Analysis stages | "Close upload window and analyse" | progress page: every stage turns green with counts |
+| 10 | Feedback, time sinks, mistakes, over time | open "My feedback", click a question | section table, question card with labels, ruling and your photo |
+| 11 | Next-exam plan | open "My next exam" | section cards, time boxes, rules with reasons, candidates, the exact prompt and token count |
+| 12 | Accumulation over time | open Explore > Aarav > Profile timeline, and Kabir | traits going recurring, concepts going resolved, actions followed or not |
+| 13 | Token efficiency | How it works | tokens-vs-tests chart (naive vs Mindmap), ledger, cost per test |
+| 14 | Guards | `make guards` | five pytest guards pass |
+
+## Check the live AI yourself (optional, costs a fraction of a cent)
+
+Needs the Anthropic key in SSM (cloud) and `AI_PROVIDER=claude AI_MODE=live`. The script builds the real ruling prompt for one question,
+calls Claude, validates the reply, prints real token usage against our estimate and writes the cost to the ledger, then forces the daily
+budget to zero to show the switch to recorded replies.
+
+```bash
+ENV=cloud AWS_PROFILE=mindmap AI_PROVIDER=claude AI_MODE=live python -m scripts.ai_check att_9014 Q14
+```
+
+* `att_9014 Q14` (Kabir, homework): the photo is king's property on exactly the question asked, so Claude should answer `Q14_A1`, `matches_specified: true`, high confidence.
+* `att_8812 Q14` (Aarav, Grand Test 1): the stored photo is substitution on a *different* integral. A live model correctly says `off_topic` with low confidence and the guardrails then ignore the AI part. The seeded demo still shows the "8.5 min saveable" story because its rulings are recorded (hand-written). To make this case work live, add a photo of the GT1 Q14 integral solved by substitution.
+* Real result seen once for `att_8812 Q14`: Haiku `off_topic` at 0.1 confidence, prompt 1,763 tokens (we estimated 1,747), about $0.0003 for Haiku, $0.006 more if Sonnet is asked to retry (the pipeline no longer retries off-topic photos).
+* Replies are saved under `fixtures/raw/` (git-ignored), never over the committed fixtures.
+* Daily live budget: `ai.daily_budget_usd` in `config/rules.yaml` (default $0.25; env `AI_DAILY_BUDGET_USD` overrides). When used up, replies come from recorded fixtures and the UI says so.
+
 ## Honest limits of this slice
 * **Everything runs on the local stand-ins** (Docker Postgres, MinIO, ElasticMQ, a thread that moves chunks and photos into Postgres every 2 s). Nothing is deployed to AWS, Neon or Vercel yet.
 * **No AI provider is connected for new attempts.** The pipeline runs in recorded mode and a new attempt has no recorded replies, so for your own attempt the AI ruling stage reports "no AI reply available" (cards use facts only) and the insight and the plan are written by the code template. The seeded students show the recorded (synthesised) model replies. The Claude / Gemini provider switch is the next milestone.

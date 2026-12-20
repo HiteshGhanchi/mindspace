@@ -1,4 +1,5 @@
-"""M4 live check:  ENV=cloud AWS_PROFILE=mindmap python -m scripts.ai_check
+"""M4 live check:  ENV=cloud AWS_PROFILE=mindmap AI_PROVIDER=claude AI_MODE=live python -m scripts.ai_check [attempt question]
+(default att_9014 Q14, the king's-property photo; also att_8812 Q14)
 
 One real Claude ruling on the att_8812 Q14 photo (Haiku 5.5, Sonnet 5.5 retry if unsure), with real token usage and cost
 written to the ledger, then the budget guard forced over its limit to show the switch to recorded replies.
@@ -16,19 +17,29 @@ from mindmap.analysis import s4_ruling
 from mindmap.common import db
 from mindmap.common.settings import ROOT, rules, settings
 
-ATT, Q = "att_8812", "Q14"
+import sys
+
+# Facts per known case, exactly as the local pipeline computed them (S1/S3), because the cloud database has no analysis tables until M5.
+CASES = {
+    ("att_8812", "Q14"): dict(test="GT1", status="correct", answer="B", labels=["slow_correct"], ratio=2.3, bucket="slow",
+                              note="Aarav, substitution; photo shows a DIFFERENT integral, so a live model says off_topic"),
+    ("att_9014", "Q14"): dict(test="HW1", status="correct", answer="A", labels=[], ratio=1.04, bucket="normal",
+                              note="Kabir, king's property; photo matches the question, a live model should say Q14_A1"),
+}
+ATT, Q = sys.argv[1:3] if len(sys.argv) >= 3 else ("att_9014", "Q14")
+CASE = CASES[(ATT, Q)]
 
 
 def build(con, model):
     """The same prompt the S4 stage builds. Cloud Neon has no analysis tables yet (M5), so the S1/S3 facts for att_8812 Q14
     are stated here exactly as the local pipeline computed them (686 s, answer B correct, 2.3x the class median)."""
-    sec, concept, diff, stem, key = con.execute("SELECT section, concept, difficulty, stem, answer_key FROM question WHERE test_id='GT1' AND question_id=%s", (Q,)).fetchone()
+    sec, concept, diff, stem, key = con.execute("SELECT section, concept, difficulty, stem, answer_key FROM question WHERE test_id=%s AND question_id=%s", (CASE["test"], Q)).fetchone()
     appr = [dict(zip(["approach_id", "label", "is_specified", "reference_steps"], r)) for r in con.execute(
-        "SELECT approach_id, label, is_specified, reference_steps FROM approach WHERE test_id='GT1' AND question_id=%s "
-        "ORDER BY (approach_id LIKE '%%OTHER'), approach_id", (Q,))]
+        "SELECT approach_id, label, is_specified, reference_steps FROM approach WHERE test_id=%s AND question_id=%s "
+        "ORDER BY (approach_id LIKE '%%OTHER'), approach_id", (CASE["test"], Q))]
     keys = [r[0] for r in con.execute("SELECT s3_key FROM rough_work_ref WHERE attempt_id=%s AND question_id=%s AND status='accepted' AND quality='good' ORDER BY slot", (ATT, Q))]
-    item = {"question_id": Q, "section": sec, "concept": concept, "difficulty": diff, "stem": stem, "answer_key": key, "student_answer": "B",
-            "status": "correct", "labels": ["slow_correct"], "time_ratio": 2.3, "speed_bucket": "slow", "approaches": appr,
+    item = {"question_id": Q, "section": sec, "concept": concept, "difficulty": diff, "stem": stem, "answer_key": key, "student_answer": CASE["answer"],
+            "status": CASE["status"], "labels": CASE["labels"], "time_ratio": CASE["ratio"], "speed_bucket": CASE["bucket"], "approaches": appr,
             "photo_keys": keys, "n_photos": len(keys)}
     system, user = s4_ruling.prompt_for(item)
     return item, AIRequest("ruling", f"{ATT}:{Q}", model, system, user, s4_ruling.fetch_images(item), rules()["ai"]["max_output_tokens"])
@@ -44,6 +55,7 @@ def show(resp, req, label):
 
 def main() -> None:
     s = settings()
+    print(f"case: {ATT} {Q}: {CASE['note']}")
     print(f"ENV={s.env}  AI_PROVIDER={provider_name()}  daily budget ${budget.daily_budget()}  spent today ${budget.spent_today():.4f}")
     assert os.environ.get("ANTHROPIC_API_KEY"), "ANTHROPIC_API_KEY not loaded (is /mindmap/anthropic-api-key set in SSM?)"
     raw = ROOT / "fixtures" / "raw"
@@ -54,7 +66,7 @@ def main() -> None:
         resp = live.complete_many([req])[req.custom_id]
         if isinstance(resp, Exception):
             raise SystemExit(f"call failed: {resp}")
-        ledger.record(con, subject=req.subject, test_id="GT1", prompt_type="ruling", model=resp.model, mode=resp.mode,
+        ledger.record(con, subject=req.subject, test_id=CASE["test"], prompt_type="ruling", model=resp.model, mode=resp.mode,
                       provider=resp.provider, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens)
         total = show(resp, req, "haiku")
         ruling, why = s4_ruling._try(item, resp)
@@ -64,7 +76,7 @@ def main() -> None:
             print(f"\n2. unsure or invalid -> retry on Sonnet ({why or 'confidence below 0.7'})")
             _, req2 = build(con, s.ai_model_retry)
             r2 = live.complete_many([req2])[req2.custom_id]
-            ledger.record(con, subject=req2.subject, test_id="GT1", prompt_type="ruling", model=r2.model, mode=r2.mode, provider=r2.provider,
+            ledger.record(con, subject=req2.subject, test_id=CASE["test"], prompt_type="ruling", model=r2.model, mode=r2.mode, provider=r2.provider,
                           input_tokens=r2.input_tokens, output_tokens=r2.output_tokens, is_retry=True)
             total += show(r2, req2, "sonnet")
             rl2, why2 = s4_ruling._try(item, r2)

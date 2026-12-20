@@ -57,6 +57,10 @@ def synth(attempt: str, qid: str, tr: dict) -> dict:
 
 # Hand-written from looking at the 4 real photos that belong to their stem.
 HAND = {
+    ("att_9014", "Q14"): {  # photo: king's property, steps 1-3 of the reference, boxed pi/4
+        "approach_id": "Q14_A1", "matches_specified": True, "other_description": None, "error_type": "none",
+        "error_step": None, "confidence": 0.96,
+        "checks": dict(zip(CHECKS, [True, True, True, True, True, True, True, False, True, False, False, True]))},
     ("att_8812", "Q14"): {  # photo: u = 1+x substitution on a definite integral, boxed answer
         "approach_id": "Q14_A2", "matches_specified": False, "other_description": None, "error_type": "none",
         "error_step": None, "confidence": 0.93,

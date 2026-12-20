@@ -21,6 +21,8 @@ OUT = ROOT / "seed" / "out"
 PHOTOS = ROOT / "photos"
 
 REAL = [  # (attempt, question, slot, file, note)
+    ("att_9014", "Q14", 1, "q14_kings_property.jpg",
+     "REAL. King's property on the Q14 integral exactly as in the stem (I = integral of f(a+b-x), add, 2I = pi/2, I = pi/4). Correct"),
     ("att_8812", "Q14", 1, "q14_substitution_integral.jpg",
      "REAL. Substitution u=1+x on a definite integral (stem in the seed is a king's-property integral)"),
     ("att_9015", "Q19", 1, "q19_ap_middle_terms.jpg", "REAL. AP middle terms, standard formulae, correct (stem matches)"),
