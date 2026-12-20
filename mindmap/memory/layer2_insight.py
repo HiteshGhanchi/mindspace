@@ -263,7 +263,8 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
                 ins = Insight.model_validate(d)
                 out = {"insight": ins.model_dump(), "checks": [{"check": "schema valid", "ok": True, "detail": ""}]
                        + verify(ins, refs, user, test_id, prev), "source": "template", "source_model": "template"}
-            cache.put(con, subject, "insight", ihash, version, out, out["source_model"])
+            if out["source"] != "template":            # never cache a fallback: a transient AI failure must not become permanent
+                cache.put(con, subject, "insight", ihash, version, out, out["source_model"])
             _store(con, a, out, system + "\n---\n" + user)
             n += 1
         con.commit()

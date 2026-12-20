@@ -122,3 +122,12 @@ def test_a_broken_live_client_does_not_fail_non_ai_stages_or_the_ai_stages(monke
     stage.handler({"stage": "s4_ruling", "test_id": "GT1", "attempt_ids": ["att_8812"], "provider": "claude", "track": []})
     assert seen[0] == ("s1_facts", None)                              # non-AI stages never build a client
     assert seen[1][0] == "s4_ruling" and isinstance(seen[1][1], RecordedClient)     # AI stage degrades to recorded
+
+
+def test_template_fallbacks_are_never_written_to_the_ai_cache():
+    import inspect
+    from mindmap.memory import layer2_insight
+    from mindmap.strategy import run as strategy_run
+    for fn in (layer2_insight.run_bundle, strategy_run.run):
+        src = inspect.getsource(fn)
+        assert '!= "template"' in src and src.index('!= "template"') < src.index("cache.put")

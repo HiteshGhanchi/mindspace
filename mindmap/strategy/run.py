@@ -92,7 +92,8 @@ def run(test_id: str, force: bool = False, client=None, students: list[str] | No
                     checks = [{"check": "schema valid", "ok": True, "detail": ""}] + validator.validate(
                         ch, cands, prep["model"]["duration"], prep["sections"], system + "\n" + user)
                     out = {"choice": ch.model_dump(), "checks": checks, "source": "template", "source_model": "template"}
-                cache.put(con, subject, "strategy", ihash, version, out, out["source_model"])
+                if out["source"] != "template":        # never cache a fallback: a transient AI failure must not become permanent
+                    cache.put(con, subject, "strategy", ihash, version, out, out["source_model"])
             con.execute(
                 """INSERT INTO strategy_plan (student_id, test_id, candidates, chosen, why, prompt_text, prompt_tokens,
                        validation, used_fallback, source, model_view)
