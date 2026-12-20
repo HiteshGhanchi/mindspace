@@ -21,6 +21,6 @@ def test_handlers_import_without_unpackaged_dependencies():
         print("imports ok")
     """)
     env = {"ENV": "cloud", "DATABASE_URL": "postgresql://u:p@ep-x-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
-           "PATH": "/usr/bin:/bin", "HOME": "/tmp", "PYTHONPATH": str(ROOT)}
+           "ANTHROPIC_API_KEY": "test-not-a-key", "PATH": "/usr/bin:/bin", "HOME": "/tmp", "PYTHONPATH": str(ROOT)}
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd="/tmp", env={**env, "VIRTUAL_ENV": ""})
     assert r.returncode == 0 and "imports ok" in r.stdout, r.stderr[-800:]
