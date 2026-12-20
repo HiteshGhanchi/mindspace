@@ -16,13 +16,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from mindmap.api import exam, queries as Q
+from mindmap.api import exam, queries as Q, read
 from mindmap.common.settings import ROOT
 
 app = FastAPI(title="Student Mindmap (read-only)")
 templates = Jinja2Templates(directory=str(ROOT / "ui" / "templates"))
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("WEB_ORIGINS", "*").split(","), allow_methods=["GET", "POST"], allow_headers=["*"])
 app.include_router(exam.router)
+app.include_router(read.router)
 app.mount("/static", StaticFiles(directory=str(ROOT / "ui" / "static")), name="static")
 
 
@@ -82,41 +83,6 @@ def strategy(request: Request, student_id: str, test_id: str):
 @app.get("/system")
 def system(request: Request):
     return page(request, "system.html", Q.system_page(), "system")
-
-
-@app.get("/chart.png")
-def chart():
-    p = ROOT / "docs" / "token_chart.png"
-    if not p.exists():
-        raise HTTPException(404, "run `make tokens` first")
-    return FileResponse(p, media_type="image/png")
-
-
-def found(x):
-    if x is None:
-        raise HTTPException(404, "not found")
-    return jsonable_encoder(x)
-
-
-# ---- JSON (same data as the pages) --------------------------------------------------------------------
-@app.get("/api/attempt/{attempt_id}")
-def api_attempt(attempt_id: str):
-    return found(Q.attempt_page(attempt_id))
-
-
-@app.get("/api/profile/{student_id}")
-def api_profile(student_id: str):
-    return found(Q.profile_page(student_id))
-
-
-@app.get("/api/strategy/{student_id}/{test_id}")
-def api_strategy(student_id: str, test_id: str):
-    return found(Q.strategy_page(student_id, test_id))
-
-
-@app.get("/api/system")
-def api_system():
-    return jsonable_encoder(Q.system_page())
 
 
 def _pump_loop() -> None:

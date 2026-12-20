@@ -84,5 +84,5 @@ aws lambda add-permission --function-name $FN_API --statement-id apigw --action 
   --source-arn "arn:aws:execute-api:$AWS_REGION:$ACCOUNT:$API_ID/*/*" >/dev/null 2>&1 || true
 aws apigatewayv2 update-stage --api-id "$API_ID" --stage-name '$default' --default-route-settings ThrottlingBurstLimit=20,ThrottlingRateLimit=10 >/dev/null
 URL=$(aws apigatewayv2 get-api --api-id "$API_ID" --query ApiEndpoint --output text)
-echo "API_BASE=$URL" > infra/aws/outputs.env
+{ echo "API_BASE=$URL"; [ -n "$SM_ARN" ] && echo "STATE_MACHINE_ARN=$SM_ARN"; } > infra/aws/outputs.env
 echo "api     $URL (throttled to 10 req/s, burst 20)"; echo "done"

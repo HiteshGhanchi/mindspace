@@ -25,7 +25,7 @@ else
   aws stepfunctions update-state-machine --state-machine-arn "$SM_ARN" --definition file:///tmp/mm-sm.json --role-arn arn:aws:iam::$ACCOUNT:role/$SFN_ROLE >/dev/null; echo "updated $SM_ARN"
 fi
 rm -f /tmp/mm-sm.json
-echo "STATE_MACHINE_ARN=$SM_ARN" >> infra/aws/outputs.env
+
 
 echo "== redeploy Lambdas so the API gets STATE_MACHINE_ARN"; infra/aws/m3.sh | grep -E "updated|api  "
 

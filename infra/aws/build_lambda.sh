@@ -7,6 +7,7 @@ rm -rf dist/lambda dist/lambda.zip && mkdir -p dist/lambda
   --only-binary=:all: --upgrade -r infra/lambda-requirements.txt
 cp -r mindmap handlers config db dist/lambda/
 cp -r fixtures dist/lambda/ && rm -rf dist/lambda/fixtures/raw      # recorded AI replies for the seeded students
+mkdir -p dist/lambda/docs && cp docs/token_proof.json docs/token_chart.png dist/lambda/docs/     # the How-it-works page reads these
 cp -r seed dist/lambda/          # only seed.catalog is imported (approach definitions for the demo test)
 find dist/lambda -name __pycache__ -prune -exec rm -rf {} + ; find dist/lambda -name "*.dist-info" -prune -exec rm -rf {} +
 rm -rf dist/lambda/seed/out dist/lambda/boto3* dist/lambda/botocore* dist/lambda/bin

@@ -7,12 +7,13 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from mindmap.api import exam
+from mindmap.api import exam, read
 
 app = FastAPI(title="Student Mindmap API")
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("WEB_ORIGINS", "http://localhost:5173").split(","),
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 app.include_router(exam.router)
+app.include_router(read.router)
 
 
 @app.get("/health")
