@@ -12,10 +12,12 @@ def cost_usd(model: str, mode: str, input_tokens: int, output_tokens: int) -> fl
 
 
 def record(con, *, subject: str, test_id: str | None, prompt_type: str, model: str, mode: str,
-           input_tokens: int, output_tokens: int, cache_hit: bool = False, is_retry: bool = False) -> None:
+           input_tokens: int, output_tokens: int, cache_hit: bool = False, is_retry: bool = False,
+           provider: str | None = None) -> None:
+    provider = provider or ("recorded" if mode == "recorded" else "claude")
     cost = 0.0 if cache_hit else cost_usd(model, mode, input_tokens, output_tokens)
     con.execute(
         """INSERT INTO token_ledger (subject, test_id, prompt_type, model, ai_mode, cache_hit, is_retry,
-                                     input_tokens, output_tokens, cost_usd)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-        (subject, test_id, prompt_type, model, mode, cache_hit, is_retry, input_tokens, output_tokens, cost))
+                                     input_tokens, output_tokens, cost_usd, provider)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (subject, test_id, prompt_type, model, mode, cache_hit, is_retry, input_tokens, output_tokens, cost, provider))

@@ -74,7 +74,7 @@ def run(test_id: str, force: bool = False, client=None, students: list[str] | No
                         ch = None
                     else:
                         ledger.record(con, subject=subject, test_id=test_id, prompt_type="strategy", model=model,
-                                      mode=client.mode, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens,
+                                      mode=resp.mode, provider=resp.provider, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens,
                                       is_retry=tier == "sonnet")
                         try:
                             ch = StrategyChoice.model_validate(parse_json(resp.text))

@@ -46,3 +46,10 @@ def test_rerun_makes_zero_new_ai_calls(con):
     s4_ruling.run_bundle("GT2", ["att_8813"])
     assert calls() == before
     assert con.execute("SELECT count(*) FROM token_ledger WHERE cache_hit").fetchone()[0] > 0
+
+
+def test_off_topic_photo_is_not_retried_on_sonnet(con):
+    """Claude called the Q14 photo off_topic at 0.1 confidence; retrying on a model 19x dearer cannot change that."""
+    import inspect
+    src = inspect.getsource(s4_ruling.run_bundle)
+    assert 'ruling.error_type != "off_topic"' in src

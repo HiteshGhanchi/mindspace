@@ -240,7 +240,7 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
                 resp = client.complete_many([r])[r.custom_id]
                 if isinstance(resp, Exception):
                     return None, [{"check": "call", "ok": False, "detail": str(resp)}]
-                ledger.record(con, subject=subject, test_id=test_id, prompt_type="insight", model=model, mode=client.mode,
+                ledger.record(con, subject=subject, test_id=test_id, prompt_type="insight", model=model, mode=resp.mode, provider=resp.provider,
                               input_tokens=resp.input_tokens, output_tokens=resp.output_tokens, is_retry=model == retry_model)
                 try:
                     ins = Insight.model_validate(parse_json(resp.text))

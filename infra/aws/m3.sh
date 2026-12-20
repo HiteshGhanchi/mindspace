@@ -23,7 +23,7 @@ aws iam put-role-policy --role-name $ROLE --policy-name mindmap-access --policy-
 ROLE_ARN=arn:aws:iam::$ACCOUNT:role/$ROLE
 
 echo "== Lambda functions"
-ENVV="Variables={ENV=cloud,DATABASE_URL_SSM=/$PREFIX/database-url,DEMO_CODE_SSM=/$PREFIX/demo-code,S3_BUCKET_TELEMETRY=$TEL,S3_BUCKET_PHOTOS=$PHO,SQS_CHUNK_QUEUE=$PREFIX-chunk,SQS_PHOTO_QUEUE=$PREFIX-photo,SQS_CHUNK_DLQ=$PREFIX-chunk-dlq,SQS_PHOTO_DLQ=$PREFIX-photo-dlq,WEB_ORIGINS=\"$WEB_ORIGINS\"}"
+ENVV="Variables={ENV=cloud,DATABASE_URL_SSM=/$PREFIX/database-url,DEMO_CODE_SSM=/$PREFIX/demo-code,ANTHROPIC_API_KEY_SSM=/$PREFIX/anthropic-api-key,AI_PROVIDER=claude,AI_MODE=live,S3_BUCKET_TELEMETRY=$TEL,S3_BUCKET_PHOTOS=$PHO,SQS_CHUNK_QUEUE=$PREFIX-chunk,SQS_PHOTO_QUEUE=$PREFIX-photo,SQS_CHUNK_DLQ=$PREFIX-chunk-dlq,SQS_PHOTO_DLQ=$PREFIX-photo-dlq,WEB_ORIGINS=\"$WEB_ORIGINS\"}"
 deploy_fn() {  # name handler memory timeout
   if aws lambda get-function --function-name "$1" >/dev/null 2>&1; then
     aws lambda update-function-code --function-name "$1" --s3-bucket $ART --s3-key $KEY >/dev/null

@@ -68,7 +68,8 @@ class Settings:
     sqs_endpoint: str = os.getenv("SQS_ENDPOINT", "http://localhost:9324" if env_name() == "local" else "")
     sqs_chunk_queue: str = os.getenv("SQS_CHUNK_QUEUE", "chunk-queue")
     sqs_photo_queue: str = os.getenv("SQS_PHOTO_QUEUE", "photo-queue")
-    ai_mode: str = os.getenv("AI_MODE", "recorded")  # recorded | live | batch
+    ai_provider: str = os.getenv("AI_PROVIDER", "")   # claude | recorded ("" = derive from AI_MODE)
+    ai_mode: str = os.getenv("AI_MODE", "recorded")  # recorded | live | batch (how claude is called)
     ai_model_main: str = os.getenv("AI_MODEL_MAIN", "claude-haiku-5-5")
     ai_model_retry: str = os.getenv("AI_MODEL_RETRY", "claude-sonnet-5-5")
 

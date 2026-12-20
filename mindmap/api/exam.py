@@ -9,7 +9,7 @@ import secrets
 from psycopg.types.json import Jsonb
 
 import yaml
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from mindmap.common import db, s3
@@ -194,7 +194,8 @@ def photos(attempt_id: str) -> dict:
 
 
 @router.post("/api/exam/{attempt_id}/analyse", dependencies=[Depends(need_code)])
-def analyse(attempt_id: str) -> dict:
+def analyse(attempt_id: str, request: Request) -> dict:
+    from mindmap.ai import limits
     with db.connect() as con:
         row = con.execute("SELECT status FROM attempt WHERE attempt_id=%s", (attempt_id,)).fetchone()
         chunks = con.execute("SELECT count(*) FROM telemetry_chunk WHERE attempt_id=%s", (attempt_id,)).fetchone()[0]
@@ -202,7 +203,18 @@ def analyse(attempt_id: str) -> dict:
         raise HTTPException(404, "unknown attempt")
     if row[0] == "in_progress" or not chunks:
         raise HTTPException(409, "the test is not submitted and uploaded yet")
-    return {"started": attempt_run.start(attempt_id)}
+    try:
+        left = limits.consume("analysis", limits.visitor(request.client.host if request.client else None))
+    except limits.LimitReached as e:
+        raise HTTPException(429, str(e))
+    return {"started": attempt_run.start(attempt_id), "analysis_runs_left_today": left}
+
+
+@router.get("/api/ai/status")
+def ai_status() -> dict:
+    from mindmap.ai import budget
+    from mindmap.ai.client import provider_name
+    return {"provider": provider_name(), **budget.status()}
 
 
 @router.get("/api/exam/{attempt_id}/progress")

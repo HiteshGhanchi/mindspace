@@ -123,10 +123,11 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
             stats["haiku"] += 1
             if not isinstance(resp, Exception):
                 ledger.record(con, subject=it["subject"], test_id=test_id, prompt_type="ruling", model=main_model,
-                              mode=mode, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens)
+                              mode=resp.mode, provider=resp.provider, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens)
             ruling, why = _try(it, resp)
             results[it["subject"]] = (ruling, main_model, False)
-            if ruling is None or ruling.confidence < ai["ruling_min_confidence"]:
+            # A bigger model cannot fix a photo that belongs to another question: skip the (19x dearer) Sonnet retry for off_topic.
+            if ruling is None or (ruling.confidence < ai["ruling_min_confidence"] and ruling.error_type != "off_topic"):
                 it["why_retry"] = why or f"confidence {ruling.confidence} < {ai['ruling_min_confidence']}"
                 retry_items.append(it)
         if retry_items:
@@ -136,7 +137,7 @@ def run_bundle(test_id: str, attempt_ids: list[str], client=None) -> int:
                 stats["sonnet"] += 1
                 if not isinstance(resp, Exception):
                     ledger.record(con, subject=it["subject"], test_id=test_id, prompt_type="ruling",
-                                  model=retry_model, mode=mode, input_tokens=resp.input_tokens,
+                                  model=retry_model, mode=resp.mode, provider=resp.provider, input_tokens=resp.input_tokens,
                                   output_tokens=resp.output_tokens, is_retry=True)
                 ruling, why = _try(it, resp)
                 old = results[it["subject"]][0]

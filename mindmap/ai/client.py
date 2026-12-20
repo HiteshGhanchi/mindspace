@@ -59,6 +59,8 @@ class AIResponse:
     model: str
     mode: str
     estimated: bool = False
+    provider: str = "recorded"          # claude | recorded: who actually produced this reply
+    notice: str | None = None            # shown to the user when we fell back (budget used, provider error)
 
 
 def fixture_path(req: AIRequest, root: Path = FIXTURES) -> Path:
@@ -104,8 +106,14 @@ def _content(req: AIRequest) -> list[dict]:
 
 
 def _params(req: AIRequest) -> dict:
+    """No `temperature` (Haiku/Sonnet 5.5 reject or ignore it). Thinking is off for these JSON-only calls and effort is
+    set per prompt type from rules.yaml: thinking tokens would otherwise be billed as output. Haiku accepts
+    thinking disabled; Sonnet 5.5 takes {"type": "between_tools"} instead (disabled is a 400 there)."""
+    ai = rules()["ai"]
+    thinking = {"type": "disabled"} if "haiku" in req.model else {"type": "between_tools"}
     return {"model": req.model, "max_tokens": req.max_tokens, "system": req.system,
-            "messages": [{"role": "user", "content": _content(req)}]}   # no temperature
+            "thinking": thinking, "output_config": {"effort": ai["effort"].get(req.prompt_type, "low")},
+            "messages": [{"role": "user", "content": _content(req)}]}
 
 
 def _text(message) -> str:
@@ -130,7 +138,7 @@ class LiveClient:
             try:
                 self.limiter.acquire()
                 m = self.sdk.messages.create(**_params(r))
-                resp = AIResponse(_text(m), m.usage.input_tokens, m.usage.output_tokens, r.model, self.mode)
+                resp = AIResponse(_text(m), m.usage.input_tokens, m.usage.output_tokens, r.model, self.mode, provider="claude")
                 save_fixture(r, resp, "live", self.root)
                 out[r.custom_id] = resp
             except Exception as exc:     # one bad call must not sink the bundle
@@ -169,7 +177,7 @@ class BatchClient:
                 continue
             if item.result.type == "succeeded":
                 m = item.result.message
-                resp = AIResponse(_text(m), m.usage.input_tokens, m.usage.output_tokens, r.model, self.mode)
+                resp = AIResponse(_text(m), m.usage.input_tokens, m.usage.output_tokens, r.model, self.mode, provider="claude")
                 save_fixture(r, resp, "batch", self.root)
                 out[item.custom_id] = resp
             else:
@@ -177,6 +185,18 @@ class BatchClient:
         return out
 
 
+def provider_name() -> str:
+    """AI_PROVIDER=claude|recorded. Older setups only set AI_MODE; 'recorded' there still means the recorded provider."""
+    explicit = settings().ai_provider
+    if explicit:
+        return explicit
+    return "recorded" if settings().ai_mode == "recorded" else "claude"
+
+
 def get_client(mode: str | None = None):
-    mode = mode or settings().ai_mode
-    return {"recorded": RecordedClient, "live": LiveClient, "batch": BatchClient}[mode]()
+    """The one entry point. claude -> live (or batch) Claude behind the budget guard; recorded -> fixtures."""
+    if mode == "recorded" or (mode is None and provider_name() == "recorded"):
+        return RecordedClient()
+    from mindmap.ai.budget import BudgetedClient
+    m = mode or (settings().ai_mode if settings().ai_mode in ("live", "batch") else "live")
+    return BudgetedClient(LiveClient() if m == "live" else BatchClient())
