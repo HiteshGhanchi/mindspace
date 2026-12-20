@@ -33,12 +33,13 @@ done
 rm -f /tmp/mm-attrs.json
 
 echo "== SSM (SecureString)"
-dburl=$(grep '^DATABASE_URL=' "$ROOT/.env" | tail -1 | cut -d= -f2-)
+dburl=$(grep '^DATABASE_URL=' "$ROOT/.env.cloud" 2>/dev/null | tail -1 | cut -d= -f2-)     # the CLOUD file; never .env (that one is local)
 for p in $PARAMS; do
   name=/$PREFIX/$p
-  if [ "$p" = database-url ] && [ -n "$dburl" ]; then val="$dburl"; elif aws ssm get-parameter --name "$name" >/dev/null 2>&1; then echo "kept    $name"; continue; else val="unset"; fi
-  aws ssm put-parameter --name "$name" --type SecureString --value "$val" --overwrite --tags Key=project,Value=student-mindmap >/dev/null 2>&1 \
-    || aws ssm put-parameter --name "$name" --type SecureString --value "$val" --overwrite >/dev/null
+  cur=$(aws ssm get-parameter --name "$name" --with-decryption --query Parameter.Value --output text 2>/dev/null || true)
+  if [ -n "$cur" ] && [ "$cur" != "unset" ]; then echo "kept    $name (already set)"; continue; fi     # never overwrite a real value
+  if [ "$p" = database-url ] && [ -n "$dburl" ]; then val="$dburl"; else val="unset"; fi
+  aws ssm put-parameter --name "$name" --type SecureString --value "$val" --overwrite >/dev/null
   echo "stored  $name"
 done
 
