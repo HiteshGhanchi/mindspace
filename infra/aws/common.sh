@@ -17,5 +17,5 @@ if [ "$ACCOUNT" != "$EXPECTED_ACCOUNT" ]; then
 fi
 BUCKETS="$PREFIX-$ACCOUNT-telemetry $PREFIX-$ACCOUNT-photos $PREFIX-$ACCOUNT-batch"
 QUEUES="chunk photo prompt insight strategy"
-PARAMS="database-url anthropic-api-key gemini-api-key demo-code"
+PARAMS="database-url anthropic-api-key demo-code"
 echo "account $ACCOUNT, region $AWS_REGION, profile $AWS_PROFILE"
