@@ -90,7 +90,7 @@ def build(out: Path = OUT) -> dict:
             overrides = {}
             if sid == "s_1042":
                 overrides["Q14"] = {"approach": "A2", "time": medians[tid] + Q14_EXCESS_S[tid], "correct": True}
-            gap = (1500, 1950) if (sid == "s_2077" and tid == "GT1") else None  # 7.5 min offline demo
+            gap = (400, 1000) if (sid == "s_2077" and tid == "GT1") else None  # 10 min offline demo (spans 2 chunk windows)
             res = simulate_attempt(aid, t, qs, persona_params(sid, tid), rng, start, overrides, gap)
             attempts.append({"attempt_id": aid, "student_id": sid, "test_id": tid, "total_s": res["total_s"]})
             with open(out / "telemetry" / "personas" / f"{aid}.jsonl", "w") as f:
