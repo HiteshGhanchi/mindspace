@@ -4,7 +4,7 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised from simulator ground truth",
  "response": {
-  "approach_id": "Q23_A3",
+  "approach_id": "Q23_A2",
   "matches_specified": false,
   "other_description": null,
   "error_type": "concept",

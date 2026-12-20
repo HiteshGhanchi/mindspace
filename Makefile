@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
+.PHONY: profile-show fixtures-insight insight-show cards-show ai-show analyze analyze-show photos photos-demo ingest ingest-demo seed-show up down reset wait migrate tables seed demo test
 
 PSQL = docker compose exec -T -e PGOPTIONS="-c client_min_messages=warning" postgres psql -U mindmap -d mindmap -v ON_ERROR_STOP=1
 
@@ -61,6 +61,9 @@ fixtures-insight: ## write recorded insight fixtures from the Layer 2 summaries 
 
 insight-show:  ## M8: section table, time sinks, insight prompt + JSON, verification checks
 	@$(PY) -m mindmap.memory.show
+
+profile-show:  ## M9: persona profiles across GT1->GT3, statuses, actions followed, fixed size
+	@$(PY) -m mindmap.memory.show_profile
 
 seed-show:     ## print sample questions and one persona's raw events
 	@$(PY) -m seed.show

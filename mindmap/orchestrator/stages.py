@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from mindmap.analysis import s1_facts, s2_class_stats, s3_triage, s4_ruling, s5_approach, s6_cards
-from mindmap.memory import layer2_insight, layer2_summary
+from mindmap.memory import layer2_insight, layer2_summary, layer3_profile
 
 
 @dataclass(frozen=True)
@@ -30,5 +30,6 @@ STAGES = [
     Stage("s6_cards", "fan_out", s6_cards.run_bundle, "s5_approach", "question cards: diagnosis + guardrails + minutes_saveable"),
     Stage("l2_summary", "fan_out", layer2_summary.run_bundle, "s6_cards", "Layer 2 test summary (code)"),
     Stage("l2_insight", "fan_out", layer2_insight.run_bundle, "l2_summary", "AI CALL #2: test insight (verified by code)"),
+    Stage("l3_profile", "fan_out", layer3_profile.run_bundle, "l2_insight", "Layer 3 profile (fixed size), tests applied in order"),
 ]
 BY_NAME = {s.name: s for s in STAGES}

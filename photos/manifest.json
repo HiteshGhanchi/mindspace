@@ -1137,17 +1137,9 @@
  },
  {
   "attempt_id": "att_9012",
-  "question_id": "Q25",
+  "question_id": "Q27",
   "slot": 1,
-  "file": "placeholder/att_9012/Q25_1.jpg",
-  "is_real": false,
-  "note": "placeholder; recorded ruling carries the meaning"
- },
- {
-  "attempt_id": "att_9012",
-  "question_id": "Q3",
-  "slot": 1,
-  "file": "placeholder/att_9012/Q3_1.jpg",
+  "file": "placeholder/att_9012/Q27_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1209,6 +1201,14 @@
  },
  {
   "attempt_id": "att_9013",
+  "question_id": "Q10",
+  "slot": 1,
+  "file": "placeholder/att_9013/Q10_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_9013",
   "question_id": "Q11",
   "slot": 1,
   "file": "real/q11_derivative.jpg",
@@ -1217,17 +1217,17 @@
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q12",
+  "question_id": "Q13",
   "slot": 1,
-  "file": "placeholder/att_9013/Q12_1.jpg",
+  "file": "placeholder/att_9013/Q13_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q14",
+  "question_id": "Q16",
   "slot": 1,
-  "file": "placeholder/att_9013/Q14_1.jpg",
+  "file": "placeholder/att_9013/Q16_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1257,17 +1257,9 @@
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q22",
+  "question_id": "Q20",
   "slot": 1,
-  "file": "placeholder/att_9013/Q22_1.jpg",
-  "is_real": false,
-  "note": "placeholder; recorded ruling carries the meaning"
- },
- {
-  "attempt_id": "att_9013",
-  "question_id": "Q23",
-  "slot": 1,
-  "file": "placeholder/att_9013/Q23_1.jpg",
+  "file": "placeholder/att_9013/Q20_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1281,9 +1273,17 @@
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q30",
+  "question_id": "Q26",
   "slot": 1,
-  "file": "placeholder/att_9013/Q30_1.jpg",
+  "file": "placeholder/att_9013/Q26_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_9013",
+  "question_id": "Q29",
+  "slot": 1,
+  "file": "placeholder/att_9013/Q29_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1297,14 +1297,6 @@
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q5",
-  "slot": 1,
-  "file": "placeholder/att_9013/Q5_1.jpg",
-  "is_real": false,
-  "note": "placeholder; recorded ruling carries the meaning"
- },
- {
-  "attempt_id": "att_9013",
   "question_id": "Q6",
   "slot": 1,
   "file": "placeholder/att_9013/Q6_1.jpg",
@@ -1313,9 +1305,9 @@
  },
  {
   "attempt_id": "att_9013",
-  "question_id": "Q9",
+  "question_id": "Q8",
   "slot": 1,
-  "file": "placeholder/att_9013/Q9_1.jpg",
+  "file": "placeholder/att_9013/Q8_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1353,9 +1345,9 @@
  },
  {
   "attempt_id": "att_9015",
-  "question_id": "Q1",
+  "question_id": "Q10",
   "slot": 1,
-  "file": "placeholder/att_9015/Q1_1.jpg",
+  "file": "placeholder/att_9015/Q10_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1377,6 +1369,14 @@
  },
  {
   "attempt_id": "att_9015",
+  "question_id": "Q13",
+  "slot": 1,
+  "file": "placeholder/att_9015/Q13_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_9015",
   "question_id": "Q14",
   "slot": 1,
   "file": "placeholder/att_9015/Q14_1.jpg",
@@ -1388,14 +1388,6 @@
   "question_id": "Q17",
   "slot": 1,
   "file": "placeholder/att_9015/Q17_1.jpg",
-  "is_real": false,
-  "note": "placeholder; recorded ruling carries the meaning"
- },
- {
-  "attempt_id": "att_9015",
-  "question_id": "Q18",
-  "slot": 1,
-  "file": "placeholder/att_9015/Q18_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1417,6 +1409,14 @@
  },
  {
   "attempt_id": "att_9015",
+  "question_id": "Q21",
+  "slot": 1,
+  "file": "placeholder/att_9015/Q21_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_9015",
   "question_id": "Q23",
   "slot": 1,
   "file": "placeholder/att_9015/Q23_1.jpg",
@@ -1425,9 +1425,17 @@
  },
  {
   "attempt_id": "att_9015",
-  "question_id": "Q24",
+  "question_id": "Q25",
   "slot": 1,
-  "file": "placeholder/att_9015/Q24_1.jpg",
+  "file": "placeholder/att_9015/Q25_1.jpg",
+  "is_real": false,
+  "note": "placeholder; recorded ruling carries the meaning"
+ },
+ {
+  "attempt_id": "att_9015",
+  "question_id": "Q26",
+  "slot": 1,
+  "file": "placeholder/att_9015/Q26_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1441,9 +1449,9 @@
  },
  {
   "attempt_id": "att_9015",
-  "question_id": "Q28",
+  "question_id": "Q29",
   "slot": 1,
-  "file": "placeholder/att_9015/Q28_1.jpg",
+  "file": "placeholder/att_9015/Q29_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  },
@@ -1481,9 +1489,9 @@
  },
  {
   "attempt_id": "att_9015",
-  "question_id": "Q8",
+  "question_id": "Q7",
   "slot": 1,
-  "file": "placeholder/att_9015/Q8_1.jpg",
+  "file": "placeholder/att_9015/Q7_1.jpg",
   "is_real": false,
   "note": "placeholder; recorded ruling carries the meaning"
  }

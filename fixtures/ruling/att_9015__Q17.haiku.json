@@ -4,11 +4,11 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised from simulator ground truth",
  "response": {
-  "approach_id": "Q17_A2",
-  "matches_specified": false,
+  "approach_id": "Q17_A1",
+  "matches_specified": true,
   "other_description": null,
   "error_type": "concept",
-  "error_step": 2,
+  "error_step": 1,
   "checks": {
    "steps_shown": true,
    "problem_restated": true,

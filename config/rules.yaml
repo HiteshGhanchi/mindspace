@@ -58,7 +58,23 @@ time_sinks:
 profile:
   alpha_floor: 0.3               # alpha = max(0.3, 1/(confidence+1))
   confidence_half_life_days: 60
-  resolved_met_streak: 2
+  resolved_met_streak: 2         # tests in a row without the problem => resolved
+  confidence_gain: 1.0           # confidence added per observation
+  confidence_cap: 8.0
+  concept_problem_below: 0.5     # blended mastery below this = problem present
+  skill_problem_below: 0.5
+  trait_present_at: 0.5          # blended trait strength at/above this = trait present
+
+traits:                          # detection rules, inputs are the Layer 2 behaviour facts
+  overrun_questions_min: 2       # questions over 5 min; strength = n/4
+  late_rush_min_questions: 3
+  late_rush_speed_ratio: 0.4     # late avg time <= 0.4 x earlier avg time
+  fast_wrong_min: 3              # strength = n/6
+  right_to_wrong_min: 2          # strength = n/4
+  unused_min_minutes: 5          # strength = unused/10
+  skipped_min: 3                 # strength = n/6
+  calc_rate_zero_at: 0.25        # calculation_accuracy score hits 0 at this error rate
+  overrun_zero_at_pct: 25        # time_management score hits 0 at this % of the test over typical pace
 
 strategy:
   keep_top: 3

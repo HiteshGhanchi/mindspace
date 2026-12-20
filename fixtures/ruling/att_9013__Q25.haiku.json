@@ -7,7 +7,7 @@
   "approach_id": "Q25_A1",
   "matches_specified": true,
   "other_description": null,
-  "error_type": "calculation",
+  "error_type": "concept",
   "error_step": 1,
   "checks": {
    "steps_shown": true,

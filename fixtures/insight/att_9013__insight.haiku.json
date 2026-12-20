@@ -4,61 +4,61 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised: template insight built from the attempt's Layer 2 summary",
  "response": {
-  "headline": "Definite integrals errors need repair and fast guesses lost marks.",
+  "headline": "Q16's method cost 2.4 min and laws of motion errors need repair.",
   "findings": [
    {
-    "type": "concept_gap",
-    "target": "definite_integrals",
-    "evidence": [
-     "M1"
-    ],
-    "impact_min": 5.6,
-    "text": "Q14: concept gap at step 3 in definite integrals.",
-    "confidence": 0.89
-   },
-   {
-    "type": "careless",
-    "target": "GT2",
-    "evidence": [
-     "B3"
-    ],
-    "impact_min": 0.0,
-    "text": "1 wrong answers were fast (little work shown).",
-    "confidence": 0.82
-   },
-   {
-    "type": "careless",
-    "target": "GT2",
-    "evidence": [
-     "B4"
-    ],
-    "impact_min": 0.0,
-    "text": "1 answers changed from right to wrong.",
-    "confidence": 0.82
-   },
-   {
-    "type": "time_sink",
-    "target": "Q14",
+    "type": "method",
+    "target": "probability",
     "evidence": [
      "S1"
     ],
-    "impact_min": 1.3,
-    "text": "Q14: concept gap at step 3 in definite integrals.",
-    "confidence": 0.86
+    "impact_min": 2.4,
+    "text": "Q16: Bayes theorem instead of complement counting, 2.4 min saveable.",
+    "confidence": 0.93
+   },
+   {
+    "type": "concept_gap",
+    "target": "laws_of_motion",
+    "evidence": [
+     "M1"
+    ],
+    "impact_min": 3.4,
+    "text": "Q2: concept gap at step 2 in laws of motion.",
+    "confidence": 0.84
+   },
+   {
+    "type": "careless",
+    "target": "GT2",
+    "evidence": [
+     "B2"
+    ],
+    "impact_min": 0.0,
+    "text": "2 wrong answers were fast (little work shown).",
+    "confidence": 0.82
+   },
+   {
+    "type": "strength",
+    "target": "Maths",
+    "evidence": [
+     "SEC1"
+    ],
+    "impact_min": 0.0,
+    "text": "Maths: 70% correct, ahead of the class.",
+    "confidence": 0.81
    }
   ],
   "actions": [
+   {
+    "action_id": "practice_method",
+    "target": "probability"
+   },
    {
     "action_id": "no_blind_guess",
     "target": "GT2"
    },
    {
-    "action_id": "keep_first_answer",
-    "target": "GT2"
-   },
-   {
     "action_id": "drill_concept",
-    "target": "definite_integrals"
+    "target": "laws_of_motion"
    }
   ]
  }

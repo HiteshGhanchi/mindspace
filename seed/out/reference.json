@@ -11561,13 +11561,13 @@
    "attempt_id": "att_9012",
    "student_id": "s_3110",
    "test_id": "GT1",
-   "total_s": 2864
+   "total_s": 2826
   },
   {
    "attempt_id": "att_9013",
    "student_id": "s_3110",
    "test_id": "GT2",
-   "total_s": 2245
+   "total_s": 2366
   },
   {
    "attempt_id": "att_9014",
@@ -11579,7 +11579,7 @@
    "attempt_id": "att_9015",
    "student_id": "s_3110",
    "test_id": "GT3",
-   "total_s": 2915
+   "total_s": 3066
   }
  ],
  "q14_class_a1_median_s": {

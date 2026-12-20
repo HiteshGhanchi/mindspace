@@ -4,11 +4,11 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised from simulator ground truth",
  "response": {
-  "approach_id": "Q5_OTHER",
+  "approach_id": "Q5_A3",
   "matches_specified": false,
-  "other_description": "Method not among the listed approaches",
-  "error_type": "concept",
-  "error_step": 3,
+  "other_description": null,
+  "error_type": "none",
+  "error_step": null,
   "checks": {
    "steps_shown": true,
    "problem_restated": true,
@@ -16,9 +16,9 @@
    "variables_defined": true,
    "units_tracked": true,
    "sign_care": true,
-   "algebra_correct": false,
+   "algebra_correct": true,
    "final_answer_boxed": false,
-   "answer_matches_work": true,
+   "answer_matches_work": false,
    "diagram_used": false,
    "checks_answer": false,
    "organised_layout": false

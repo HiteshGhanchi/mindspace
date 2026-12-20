@@ -4,9 +4,9 @@
  "model": "claude-haiku-5-5",
  "source": "synthesised from simulator ground truth",
  "response": {
-  "approach_id": "Q11_A3",
+  "approach_id": "Q11_OTHER",
   "matches_specified": false,
-  "other_description": null,
+  "other_description": "Method not among the listed approaches",
   "error_type": "concept",
   "error_step": 2,
   "checks": {

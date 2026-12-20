@@ -82,8 +82,12 @@ def persona_params(student_id: str, test_id: str) -> dict:
 
 # Forced outcomes so the persona truth matches the real handwritten photos in photos/real/.
 PHOTO_OVERRIDES = {
-    "att_9012": {"Q4": {"approach": "OTHER", "correct": False}},   # Lagrangian page, slow and wrong
-    "att_9013": {"Q11": {"approach": "A1", "correct": True}},      # derivative, quotient + chain rule
-    "att_9015": {"Q19": {"approach": "A2", "correct": True}},      # AP, standard formulae
+    # s_3110 weak concepts: rotational_motion Q4, thermodynamics Q22, electrochemistry Q24.
+    # Wrong in GT1, fixed in GT2 and GT3 (the "resolved" story is scripted, not left to chance).
+    "att_9012": {"Q4": {"approach": "OTHER", "correct": False}, "Q22": {"correct": False}, "Q24": {"correct": False}},
+    "att_9013": {"Q11": {"approach": "A1", "correct": True}, "Q4": {"correct": True}, "Q22": {"correct": True},
+                 "Q24": {"correct": True}},
+    "att_9015": {"Q19": {"approach": "A2", "correct": True}, "Q4": {"correct": True}, "Q22": {"correct": True},
+                 "Q24": {"correct": True}},
     "att_8912": {"Q20": {"approach": "OTHER", "correct": False}},  # off-topic photo (low-confidence case)
 }

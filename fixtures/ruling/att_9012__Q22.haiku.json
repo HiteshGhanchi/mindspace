@@ -8,7 +8,7 @@
   "matches_specified": true,
   "other_description": null,
   "error_type": "concept",
-  "error_step": 2,
+  "error_step": 3,
   "checks": {
    "steps_shown": true,
    "problem_restated": true,
