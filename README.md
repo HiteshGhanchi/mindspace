@@ -57,8 +57,8 @@ make test      # pytest
 
 `make demo NOUI=1` skips the server. `make ui` serves the read-only UI alone at http://127.0.0.1:8000.
 The exam web app locally: `make api` and `make web` (`make web-install` once), see [demo.md](demo.md).
-`AI_PROVIDER=claude AI_MODE=live make demo` makes real calls (needs `ANTHROPIC_API_KEY`). Live Claude has been called for real
-(`scripts/ai_check.py`, about $0.006 for a ruling and its retry); `batch` mode has only been exercised against stubs.
+`AI_PROVIDER=claude AI_MODE=live make demo` makes real calls (needs `ANTHROPIC_API_KEY`). Live Claude runs inside the deployed pipeline for a reviewer's own attempt (ruling, insight, plan; checked on a real attempt, about 0.7 cents in total)
+and in `scripts/ai_check.py`; `batch` mode has only been exercised against stubs.
 
 Handy single steps: `make ingest-demo` · `make photos-demo` · `make analyze-show` · `make ai-show` · `make cards-show` ·
 `make insight-show` · `make profile-show` · `make strategy-show` · `make tokens` · `make guards`.
@@ -341,8 +341,12 @@ One 5,000-student test is about 22k tokens per student, **about $18.56 in batch 
 * **Recorded AI output is synthesised.** With no API key, the replayable "model replies" in `fixtures/` are generated from the
   simulator's ground truth (rulings), from each attempt's own summary (insights) and from the planner's candidates (strategies).
   Each file says so in its `source` field. The pipeline, validation and guardrails are real; the model's judgement is not.
-  Live Claude has been called for real once on the Q14 photo (see below); batch mode follows the Message Batches docs but was only tested with stubs.
-  A brand-new attempt in recorded mode has no fixtures, so its insight and plan come from the code template and the AI ruling stage reports that.
+  A reviewer's own attempt is different: in the deployed app it goes to **live Claude** (Haiku 5.5, Sonnet 5.5 on retry) behind the budget guard, and the ledger
+  records the real token usage. Batch mode follows the Message Batches docs but was only tested with stubs. If live AI is unavailable or over budget, a new attempt has
+  no recorded replies, so its insight and plan come from the code template and the AI ruling stage says so.
+* **Lessons from the first real cloud run (all fixed, each with a test):** the Lambda package must keep package metadata (the Anthropic SDK reads it at import);
+  saving a replay fixture must be best-effort (Lambda's disk is read-only); a fallback template must never be cached; re-analysing a test that is not "taken" yet
+  must not rebuild the profile from nothing; and INFO logs must be visible on Lambda.
 * **No `temperature` is sent.** The brief asks for temperature 0, but Claude Sonnet 5.5 rejects the parameter and Haiku 5.5 says to omit it.
   Determinism comes from the cache and the fixtures.
 * **Token counts are estimates in recorded mode** (a deterministic offline estimator); live and batch log real API usage.
